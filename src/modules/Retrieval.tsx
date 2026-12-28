@@ -7,6 +7,8 @@ import {
   settings,
   documents,
   retrieve,
+  evaluateLibrary,
+  sharedSettings,
   type Settings,
 } from '../core/retrieval'
 import { useDraft, useSession } from '../platform/session'
@@ -21,10 +23,12 @@ const schema = z.object({
   previous: settings.nullable(),
   different: z.boolean(),
   guess: z.string(),
+  suite: sharedSettings.nullable().default(null),
 })
 export function Retrieval() {
   const [s, set] = useDraft('retrieval', schema, {
     q: 0,
+    suite: null,
     config: defaults(0),
     last: null,
     previous: null,
@@ -37,6 +41,9 @@ export function Retrieval() {
   const config = { ...s.config, query: draft.trim() || question.text }
   const last = s.last ? retrieve(s.q, s.last) : null
   const view = retrieve(s.q, config)
+  const batch = s.suite ? evaluateLibrary(s.suite) : null
+  const policy = sharedSettings.parse(config)
+  const newPolicy = JSON.stringify(policy) !== JSON.stringify(s.suite)
   const prev = s.previous ? retrieve(s.q, s.previous) : null
   const changed = s.last && JSON.stringify(s.last) !== JSON.stringify(settings.parse(config))
   const change = (v: Partial<Settings>) => set({ config: { ...config, ...v }, guess: '' })
@@ -249,6 +256,45 @@ export function Retrieval() {
           then check whether the answer cites current evidence. Never reward a confident guarantee
           the library cannot support.
         </Reflection>
+      )}
+      {s.last && (
+        <section class="panel stack">
+          <div class="eyebrow">Transfer the settings</div>
+          <h2>Does this work on the other questions?</h2>
+          <p>
+            Apply the current chunk size, result limit, document filter, answer rule and key to all
+            five original queries. Your hand-written search stays with the single example.
+          </p>
+          <div class="actions">
+            <Next
+              disabled={!newPolicy}
+              onClick={() => {
+                save(evaluateLibrary(policy))
+                set({ suite: policy })
+                requestAnimationFrame(() => {
+                  const el = document.getElementById('batch')
+                  el?.focus()
+                  el?.scrollIntoView({ block: 'start' })
+                })
+              }}
+            >
+              Evaluate five questions
+            </Next>
+            {batch && !newPolicy && (
+              <small>Change a setting above to repeat this comparison.</small>
+            )}
+          </div>
+          {batch && (
+            <div class="stack" tabIndex={-1} id="batch">
+              {newPolicy && (
+                <Notice>
+                  The saved suite uses your previous settings. Evaluate the changes to refresh it.
+                </Notice>
+              )}
+              <Evidence report={batch} key={JSON.stringify(s.suite)} categories />
+            </div>
+          )}
+        </section>
       )}
       <details class="tech">
         <summary>

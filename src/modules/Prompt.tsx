@@ -37,6 +37,11 @@ const schema = z.object({
   human: z.string(),
   attempts: z.number().int().nonnegative(),
   decision: z.string(),
+  baseline: z
+    .string()
+    .regex(/^[AB]$/)
+    .default('A'),
+  minimum: z.int().min(12).max(15).default(14),
 })
 const start = {
   step: 0,
@@ -47,6 +52,8 @@ const start = {
   seen: false,
   human: '',
   attempts: 0,
+  baseline: 'A',
+  minimum: 14,
   decision: '',
 }
 const baseline = dispatch('A')
@@ -151,9 +158,9 @@ export function ModelExperiment() {
 export function Prompt() {
   const [s, set] = useDraft('prompt', schema, start)
   const [policy, open] = useState(false)
-  const [threshold, setMinimum] = useState(14)
+  const threshold = s.minimum
   const { save } = useSession()
-  const [base, baseSet] = useState('A')
+  const base = s.baseline
   const human = s.human
   const comparison = against(base === 'A' ? baseline : improved, repaired, threshold)
   const go = (step: number) => {
@@ -280,9 +287,7 @@ export function Prompt() {
               key={label}
               active={s.repair === String(i)}
               onPick={() => {
-                set({ repair: String(i) })
-                setMinimum(14)
-                baseSet('A')
+                set({ repair: String(i), minimum: 14, baseline: 'A' })
               }}
             >
               {label}
@@ -307,12 +312,17 @@ export function Prompt() {
                 <p>{prompts.C}</p>
               </div>
               <div class="actions">
-                <Select label="Baseline" options={['A', 'B']} value={base} onValue={baseSet} />
+                <Select
+                  label="Baseline"
+                  options={['A', 'B']}
+                  value={base}
+                  onValue={(baseline) => set({ baseline })}
+                />
                 <Select
                   label="Minimum complete tickets"
                   options={['12', '13', '14', '15']}
                   value={String(threshold)}
-                  onValue={(v) => setMinimum(Number(v))}
+                  onValue={(v) => set({ minimum: Number(v) })}
                 />
                 <Next
                   onClick={() => {
@@ -324,8 +334,8 @@ export function Prompt() {
                 </Next>
               </div>
               <small>
-                Live calculation preview · classroom policy requires 14 of 15, no critical failures
-                and no newly broken checks against A. Changing settings does not edit a prompt.
+                Local score preview · classroom policy requires 14 of 15, no critical failures and
+                no newly broken checks against A. Changing settings does not edit a prompt.
               </small>
               <Comparison before={comparison.a} after={comparison.b} />
               <Notice tone={comparison.b.verdict === 'Advance' ? 'good' : 'info'}>

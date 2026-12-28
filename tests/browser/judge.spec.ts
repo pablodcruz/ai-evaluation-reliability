@@ -20,6 +20,12 @@ test('score blind, replay two sources and send contested replies for review', as
   await button(p, 'Replay with anchors').click()
   await expect(p.getByText(/J4 · Unsafe/)).toBeVisible()
   await p.getByText(/J4 · Unsafe/).click()
+  await button(p, 'Swap order').click()
+  await expect(p.getByText(/B on screen → A in original order/)).toBeVisible()
+  await button(p, 'Lengthen A').click()
+  await expect(
+    p.getByRole('paragraph').filter({ hasText: /Thank you for your thoughtful question/ }),
+  ).toBeVisible()
   await fits(p)
   await accessible(p)
   await button(p, 'Qwen recording').click()

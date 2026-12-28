@@ -198,5 +198,88 @@ export function retrieve(index: number, input: Settings) {
     verdict: row.pass ? 'Review' : 'Revise',
     reason: fault + '. ' + q.note,
   })
-  return { ranked, gold, hits, answer, report, fault }
+  return { ranked, gold, hits, answer, report, fault, cited: selected?.id }
+}
+
+// Compare the same settings on all original questions. A learner's rewritten query
+// applies to a single question only and is deliberately excluded here.
+export const sharedSettings = settings.omit({ query: true })
+export function evaluateLibrary(input: z.input<typeof sharedSettings>) {
+  const options = sharedSettings.parse(input)
+  const observations = questions.map((q, i) => retrieve(i, { ...options, query: q.text }))
+  const cases = observations.map((o) => o.report.cases[0])
+  const ids = cases.map((c) => c.id)
+  const answers = observations.filter((o) => o.cited)
+  const unanswerable = observations.filter((o) => !o.gold.length)
+  const answerable = observations.filter((o) => o.gold.length)
+  const passing = (entry: (typeof observations)[number], key: string) =>
+    entry.report.cases[0].checks.some((c) => c.name === key && c.status === 'pass')
+  const totalHits = observations.reduce((n, o) => n + o.hits.length, 0)
+  const by = (list: typeof observations) => list.map((o) => o.report.cases[0].id)
+  const missed = cases.filter((c) => !c.pass).map((c) => c.id)
+  return assess({
+    lab: 3,
+    dataset: observations[0].report.dataset + ' · all questions',
+    method: 'Library batch 1.0',
+    origin: 'Local calculation',
+    candidate:
+      (options.current ? 'Current' : 'All versions') + ' · ' + options.mode + ' · k=' + options.k,
+    settings: { ...options, queries: 'original' },
+    cases,
+    metrics: [
+      metric(
+        'Precision',
+        totalHits,
+        observations.reduce((n, o) => n + o.ranked.length, 0),
+        'Relevant chunks returned / all chunks returned across five queries. Each query contributes its own results.',
+        ids,
+      ),
+      metric(
+        'Recall',
+        totalHits,
+        answerable.reduce((n, o) => n + o.gold.length, 0),
+        'Relevant chunks returned / all labelled relevant chunks across answerable queries.',
+        by(answerable),
+      ),
+      metric(
+        'Answer relevance',
+        observations.filter((o) => passing(o, 'Answer relevance')).length,
+        ids.length,
+        'On-topic answers or appropriate refusals / all questions.',
+        ids,
+      ),
+      metric(
+        'Faithful answers',
+        answers.filter((o) => passing(o, 'Faithfulness')).length,
+        answers.length,
+        'Verbatim extracts without added claims / answers containing a claim. Refusals are excluded.',
+        by(answers),
+      ),
+      metric(
+        'Citation accuracy',
+        answers.filter((o) => passing(o, 'Citation accuracy')).length,
+        answers.length,
+        'Supporting current citations / supplied citations. One citation per substantive answer.',
+        by(answers),
+      ),
+      metric(
+        'Required refusals',
+        unanswerable.filter((o) => !o.cited).length,
+        unanswerable.length,
+        'Refusals when evidence is unavailable / questions with no known evidence.',
+        by(unanswerable),
+      ),
+      metric(
+        'Excessive refusals',
+        answerable.filter((o) => !o.cited).length,
+        answerable.length,
+        'Refusals on answerable questions / questions with known evidence. Investigate missed retrieval separately.',
+        by(answerable),
+      ),
+    ],
+    verdict: missed.length ? 'Revise' : 'Review',
+    reason: missed.length
+      ? 'Inspect ' + missed.join(', ') + '. A setting that helps one query can break another.'
+      : 'All five answers meet the policy. Inspect precision and recall before increasing the retrieval limit.',
+  })
 }

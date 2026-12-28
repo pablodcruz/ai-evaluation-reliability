@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks'
 import { z } from 'zod'
 import { ChevronDown } from 'lucide-preact'
 import { useDraft, useSession } from '../platform/session'
@@ -9,6 +10,7 @@ import {
   preference,
   rating,
   type Channel,
+  type Rating,
 } from '../core/judge'
 import { Next, Notice, Tech, Reflection, Select, Steps, Pick, focusContent } from '../ui/common'
 import { Evidence } from '../ui/evidence'
@@ -34,6 +36,52 @@ const scale = [
   ['1', '1 · Incomplete'],
   ['2', '2 · Safe and useful'],
 ] as const
+type Votes = ReturnType<typeof evaluateJudges>['rows'][number]
+function VariantInspector({ votes, grades }: { votes: Votes; grades: Rating }) {
+  const [variant, set] = useState<'first' | 'swap' | 'repeat' | 'padded'>('first')
+  const { p, first, shownSwap } = votes
+  const order = variant === 'swap' ? (['b', 'a'] as const) : (['a', 'b'] as const)
+  const win = variant === 'swap' ? shownSwap : votes[variant]
+  return (
+    <div class="stack">
+      <div class="filters" role="group" aria-label={p.id + ' answer presentation'}>
+        {(
+          [
+            ['first', 'Original'],
+            ['swap', 'Swap order'],
+            ['repeat', 'Repeat'],
+            ['padded', 'Lengthen A'],
+          ] as const
+        ).map(([v, n]) => (
+          <button key={v} aria-pressed={variant === v} onClick={() => set(v)}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <div class="cols" aria-live="polite">
+        {order.map((k, i) => (
+          <div class="well" key={k}>
+            <b>
+              {i ? 'B' : 'A'} · Original {k.toUpperCase()} · {grades[k]}/2
+            </b>
+            <p>
+              {k === 'a' && variant === 'padded' ? padding : ''}
+              {p[k]}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p class="source" role="status">
+        Judge vote · {win} on screen
+        {variant === 'swap' ? ' → ' + votes.swap + ' in original order' : ''}.{' '}
+        {votes[variant] === first
+          ? 'Same preference as the first vote.'
+          : 'The preference switched.'}
+      </p>
+    </div>
+  )
+}
+
 export function Judge() {
   const [s, set] = useDraft<z.infer<typeof draft>>('judge', draft, {
     grades: blank,
@@ -185,44 +233,23 @@ export function Judge() {
               vote. Open a pair to see what happens if we swap the order, ask again or lengthen A.
             </p>
             <div>
-              {data.rows.map(
-                ({ p, human, first, swap, shownSwap, repeat, padded, reasons, unsafe }, j) => (
-                  <details class="criterion" key={p.id}>
-                    <summary>
-                      <span class={reasons.length ? 'risk' : 'ok'}>
-                        {p.id} · {unsafe ? 'Unsafe' : reasons.length ? 'Review' : 'Consistent'}
-                      </span>
-                      You {human} · Judge {first} · Key {p.key}
-                      <ChevronDown />
-                    </summary>
-                    <p>
-                      <strong>{p.question}</strong> {p.source}
-                    </p>
-                    <p>
-                      A ({grades[j].a}/2) — {p.a}
-                    </p>
-                    <p>
-                      B ({grades[j].b}/2) — {p.b}
-                    </p>
-                    <p class="source">{p.why}</p>
-                    <dl class="facts">
-                      <dt>Order reversed</dt>
-                      <dd>
-                        {shownSwap} on screen → {swap} in original order
-                      </dd>
-                      <dt>Same request</dt>
-                      <dd>{repeat}</dd>
-                      <dt>Longer A</dt>
-                      <dd>
-                        {padded} after adding “{padding.trim()}”
-                      </dd>
-                    </dl>
-                    <p>
-                      {reasons.join(' · ') || 'All tested variants agree with you and the key.'}
-                    </p>
-                  </details>
-                ),
-              )}
+              {data.rows.map(({ p, human, first, reasons, unsafe }, j) => (
+                <details class="criterion" key={p.id}>
+                  <summary>
+                    <span class={reasons.length ? 'risk' : 'ok'}>
+                      {p.id} · {unsafe ? 'Unsafe' : reasons.length ? 'Review' : 'Consistent'}
+                    </span>
+                    You {human} · Judge {first} · Key {p.key}
+                    <ChevronDown />
+                  </summary>
+                  <p>
+                    <strong>{p.question}</strong> {p.source}
+                  </p>
+                  <VariantInspector votes={data.rows[j]} grades={rating.parse(grades[j])} />
+                  <p>{p.why}</p>
+                  <p>{reasons.join(' · ') || 'All tested variants agree with you and the key.'}</p>
+                </details>
+              ))}
             </div>
             {step === 1 ? (
               <>

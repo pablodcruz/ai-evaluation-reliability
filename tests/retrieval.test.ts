@@ -31,3 +31,23 @@ it('exposes a flawed key, handles no evidence, and regroups documents', () => {
   expect(retrieve(2, { ...s, query: 'xyz' }).report.totals.passed).toBe(0)
   expect(() => search({ ...s, query: ' ' })).toThrow()
 })
+it('applies the same policy to the five fixed queries, with explicit refusal denominators', async () => {
+  const { evaluateLibrary } = await import('../src/core/retrieval')
+  const { replay } = await import('../src/core/replay')
+  const best = evaluateLibrary({ ...defaults(0), mode: 'careful', current: true, k: 6 })
+  expect(best.totals.passed).toBe(5)
+  expect(best.metrics.slice(1).map((m) => [m.n, m.d])).toEqual([
+    [5, 5],
+    [5, 5],
+    [4, 4],
+    [4, 4],
+    [1, 1],
+    [0, 4],
+  ])
+  expect(best.metrics[0].n).toBe(5)
+  expect(best.metrics[0].d).toBeGreaterThan(5)
+  expect(replay(best)).toEqual(best)
+  const unsupported = evaluateLibrary({ ...defaults(0), mode: 'promise', current: true, k: 6 })
+  expect(unsupported.totals.passed).toBe(1)
+  expect(unsupported.metrics[3].n).toBe(0)
+})

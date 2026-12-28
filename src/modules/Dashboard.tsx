@@ -119,7 +119,11 @@ export function Dashboard() {
     return example ? r.report.origin : '#' + (runs.length - runs.indexOf(r)) + ' · ' + time(r.time)
   }
   const peers =
-    current && !current.imported ? visible.filter((r) => compatible(r.report, current.report)) : []
+    current && !current.imported
+      ? visible.filter(
+          (r) => r.fingerprint === current.fingerprint && compatible(r.report, current.report),
+        )
+      : []
   const rows = (example ? peers : [...peers].reverse()).map((run) => ({
     run,
     caption: caption(run),

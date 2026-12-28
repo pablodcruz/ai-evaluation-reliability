@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { against, dispatch, evaluate, keys, names } from './triage'
 import { recorded } from './recordings'
 import { ground } from './grounding'
-import { retrieve, questions, settings } from './retrieval'
+import { retrieve, questions, settings, evaluateLibrary, sharedSettings } from './retrieval'
 import { applyRubric, rules as rubric } from './rubric'
 import { evaluateJudges, rating } from './judge'
 import { evaluateActions, rules as actions } from './actions'
@@ -39,6 +39,7 @@ function reproduce(r: Report): Report {
           .map((x) => x === '1'),
       )
     case 3:
+      if (r.method === 'Library batch 1.0') return evaluateLibrary(sharedSettings.parse(s))
       return retrieve(
         questions.findIndex((q) => q.id === r.cases[0].id),
         settings.parse(s),

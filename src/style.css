@@ -1512,17 +1512,10 @@ body:has(dialog[open]) {
   border-top: 1px solid var(--line);
 }
 .claim-tabs button {
-  flex: 1;
-  padding: 0.55rem 0.8rem;
-}
-@media (max-width: 610px) {
-  .claim-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .claim-tabs button {
-    width: 100%;
-  }
+  flex: 1 1 5rem;
+  padding: 0.55rem 0.65rem;
+  gap: 0.38rem;
+  flex-wrap: wrap;
 }
 .select-row,
 .weight {

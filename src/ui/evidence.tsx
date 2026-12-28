@@ -348,7 +348,9 @@ export function Evidence({
             value={{
               runId: run?.id,
               evaluatedAt: run?.time,
-              evidenceFingerprint: run?.fingerprint ?? import.meta.env.LAB_FINGERPRINT,
+              evidenceFingerprint: run
+                ? (run.fingerprint ?? 'Not recorded')
+                : import.meta.env.LAB_FINGERPRINT,
               dataset: report.dataset,
               outputSource: report.origin,
               model: report.model,

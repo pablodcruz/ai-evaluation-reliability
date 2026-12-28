@@ -2,6 +2,13 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10d · Cross-question checks and an independent report audit
+
+- Reapply a retrieval policy to all five original questions and inspect judge replies under each presentation change.
+- Preserve the selected prompt policy after reload. Keep dashboard comparisons within one evidence revision.
+- Allow claim selectors to wrap at large text sizes after a Firefox check found overflow. Retain the regression check.
+- Add a Python standard library audit of whole cases, checks and critical failures. All eleven exported dashboard examples reconciled locally.
+
 ## EVAL-10c · Offline build and evidence manifest
 
 - Package a single-file edition with embedded assets and runtime notices. Verify subdirectory routing, the catalogue and content fingerprints.
