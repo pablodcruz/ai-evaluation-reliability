@@ -310,7 +310,7 @@ export function reviewStructured(input: unknown) {
     ...(plan.escalate === escalations[2] ? ['Assign responsibility for disputed actions.'] : []),
     ...(plan.rollback === rollbacks[2] ? ['Choose a stop condition and a safe fallback.'] : []),
   ]
-  const report = {
+  const report: Report = {
     ...r,
     settings: {
       ...r.settings,

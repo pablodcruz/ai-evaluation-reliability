@@ -1,0 +1,146 @@
+.print-review {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  html:has(.print-review) {
+    background: white;
+  }
+  #app:has(.print-review),
+  #app :has(.print-review) {
+    display: contents !important;
+  }
+  #app:has(.print-review) > :not(:has(.print-review)),
+  #app :has(.print-review) > :not(.print-review):not(:has(.print-review)) {
+    display: none !important;
+  }
+  .print-review {
+    display: block;
+    letter-spacing: normal;
+    font:
+      10pt/1.36 'DM Sans',
+      Arial,
+      sans-serif;
+    color: #1b1c19;
+  }
+  .print-review section + section {
+    break-before: page;
+  }
+  .print-review p,
+  .print-review li {
+    max-width: none;
+  }
+  .print-review p + p {
+    margin-top: 1mm;
+  }
+  .print-signature {
+    display: flex;
+    gap: 4mm;
+    align-items: baseline;
+    border-bottom: 1pt solid #25251e;
+    padding-bottom: 3mm;
+    font-size: 9pt;
+  }
+  .print-signature b:first-child {
+    font-size: 13pt;
+    letter-spacing: -0.5pt;
+  }
+  .print-signature b:last-child {
+    margin-left: auto;
+    color: var(--rust);
+  }
+  .print-review h1 {
+    font-size: 30pt;
+    margin: 6mm 0 2mm;
+  }
+  .print-review h2 {
+    font-size: 14pt;
+    margin: 4mm 0 1mm;
+    break-after: avoid;
+  }
+  .print-review ul,
+  .print-review ol {
+    margin: 1mm 0;
+    padding-left: 5mm;
+  }
+  .print-pair,
+  .print-measures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+  }
+  .print-pair {
+    margin: 4mm 0 2mm;
+  }
+  .print-pair div {
+    border-top: 2pt solid #77786e;
+    border-bottom: 0.6pt solid #77786e;
+    padding: 2mm 0 3mm;
+  }
+  .print-pair div + div {
+    border-top-color: var(--hot);
+  }
+  .print-pair strong {
+    display: block;
+    font-size: 17pt;
+    letter-spacing: -0.6pt;
+  }
+  .print-review table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1mm 0 3mm;
+    font-size: 8.7pt;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-review :is(td, th) {
+    border-bottom: 0.55pt solid #c7c7bf;
+    padding: 1.2mm 0.5mm;
+  }
+  .print-review thead th {
+    font-size: 8pt;
+    color: #42463d;
+    border-top: 1pt solid #77786e;
+  }
+  .print-review :is(td, th):not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .print-review tbody th {
+    font-weight: 450;
+  }
+  .print-review td:nth-child(2) {
+    font-weight: 660;
+  }
+  .print-review .print-grid th:first-child {
+    width: 64%;
+  }
+  .print-review .print-grid td {
+    font-weight: 450;
+  }
+  .print-review .print-grid .print-miss {
+    color: var(--risk);
+    font-weight: 750;
+  }
+  .print-review dl {
+    display: grid;
+    grid-template-columns: 31mm 1fr;
+    gap: 1mm;
+  }
+  .print-review dt {
+    font-weight: 680;
+  }
+  .print-note {
+    border-top: 0.7pt solid #9b9c94;
+    margin-top: 5mm !important;
+    padding-top: 2.5mm;
+    font-size: 9pt;
+  }
+  .print-reason {
+    white-space: pre-line;
+    line-height: 1.6;
+  }
+}

@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10f · Printable release decision
+
+- Add a print layout with the learner and gate decisions, cited evidence, 14 measures, review points, all 36 attempts and ordered rules.
+- Keep free text off print and text copies by default. Include a separate peer review page on request. Verify redaction, opt-in, navigation and print reflow.
+- Chromium produced two A4 pages for each of the five builds in the verification scenarios. The example with a justification produced three.
+
 ## EVAL-10e · Worked comparisons and an offline glossary
 
 - Offer 19 reproducible examples across six activities. Judge and feedback histories still require learner input.

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { useState } from 'preact/hooks'
-import { ChevronDown, Download } from 'lucide-preact'
+import { PrintReview } from '../ui/PrintReview'
+import { ChevronDown, Download, Printer } from 'lucide-preact'
 import {
   release,
   reviewPlan,
@@ -302,7 +303,8 @@ export function Release() {
               <h3>Download the evaluation report</h3>
               <p>
                 The text report includes the safety plan, rules, costs, changes, all 36 attempts and
-                any disagreements. The JSON file opens in the dashboard. It excludes your free text.
+                any disagreements. The print view gives a concise record for your team. The JSON
+                file opens in the dashboard and always excludes free text.
               </p>
               <label class="select-row">
                 <input
@@ -310,7 +312,7 @@ export function Release() {
                   checked={include}
                   onChange={(e) => toggle(e.currentTarget.checked)}
                 />
-                Include my justification in the text report
+                Include my justification in print and text copies
               </label>
               <div class="actions">
                 <button
@@ -326,12 +328,17 @@ export function Release() {
                   <Download />
                   Download report
                 </button>
+                <button class="secondary" onClick={() => window.print()}>
+                  <Printer />
+                  Print or save PDF
+                </button>
                 <button class="secondary" onClick={() => exportRun(makeRun(finished.report))}>
                   <Download />
                   Export JSON
                 </button>
               </div>
             </section>
+            <PrintReview plan={parsed.data} include={include} />
             <section class="panel stack">
               <div class="eyebrow">Test another build</div>
               <h2>What changes your decision?</h2>
