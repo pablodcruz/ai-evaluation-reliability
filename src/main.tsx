@@ -18,6 +18,8 @@ import {
 } from 'lucide-preact'
 import { modules } from './modules'
 import { Provider, useSession } from './platform/session'
+import { Sandbox } from './modules/Sandbox'
+import { FlaskConical } from 'lucide-preact'
 import { Dashboard } from './modules/Dashboard'
 import { Dialog, Notice, repo } from './ui/common'
 import { Sculpture } from './ui/Sculpture'
@@ -159,6 +161,10 @@ function App() {
               <ChartNoAxesCombined />
               Dashboard
             </a>
+            <a href="#/sandbox" aria-current={route === 'sandbox' ? 'page' : undefined}>
+              <FlaskConical />
+              Sandbox
+            </a>
           </nav>
         </div>
       </header>
@@ -215,6 +221,8 @@ function App() {
                     )}
                   </div>
                 </>
+              ) : route === 'sandbox' ? (
+                <Sandbox />
               ) : route === 'dashboard' ? (
                 <Dashboard />
               ) : (

@@ -29,7 +29,12 @@ export const batchSchema = z.strictObject({
   dataset: text,
   candidate: text,
   prompt: text,
-  origin: z.enum(['Teaching fixture', 'Local model recording', 'Imported data']),
+  origin: z.enum([
+    'Teaching fixture',
+    'Local model recording',
+    'Imported data',
+    'Supplied responses',
+  ]),
   model: text.nullable(),
   cases: z.array(ticketSchema).min(1).max(100),
   outputs: z.array(outputSchema).min(1).max(100),

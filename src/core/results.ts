@@ -90,6 +90,7 @@ export const origins = [
   'Simulated trace',
   'Simulated telemetry',
   'Imported data',
+  'Supplied responses',
 ] as const
 export const specSchema = z.strictObject({
   lab: z.number().int().min(1).max(9),

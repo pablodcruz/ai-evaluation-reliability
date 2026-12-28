@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-9b · Local evaluation sandbox
+
+- Added structured synthetic cases, raw responses, validation and JSON or JSONL dataset round trips.
+- Added weighted checks, separate pass thresholds and optional local history for custom runs. Draft prompts cannot change evidence.
+
 ## EVAL-9a · Integrated dashboard
 
 - Added selectable comparisons and failure filters across exercises, with a read-only worked example view separate from local history.
