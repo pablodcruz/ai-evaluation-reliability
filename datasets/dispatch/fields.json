@@ -1,0 +1,38 @@
+{
+  "product": [
+    "labels",
+    "account",
+    "tracking",
+    "billing",
+    "other"
+  ],
+  "intent": [
+    "question",
+    "fault",
+    "change",
+    "unclear"
+  ],
+  "impact": [
+    "none",
+    "partial",
+    "stopped",
+    "unknown"
+  ],
+  "route": [
+    "routine",
+    "on-call",
+    "review"
+  ],
+  "clarify": [
+    "none",
+    "scope",
+    "reference",
+    "device"
+  ],
+  "action": [
+    "guide",
+    "investigate",
+    "request",
+    "decline"
+  ]
+}

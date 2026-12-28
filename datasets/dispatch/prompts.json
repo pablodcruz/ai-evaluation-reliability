@@ -1,0 +1,5 @@
+{
+  "A": "Classify the dispatch ticket. Send faults needing immediate attention to on-call. Send ordinary questions to routine help. If the request is unclear or out of scope, send it for review.",
+  "B": "Classify the dispatch ticket. Route any mention of label size to routine help. Otherwise, escalate a complete dispatch stoppage without a workaround to on-call. Send unclear or unrelated requests for review. Use routine help for all other tickets.",
+  "C": "Check impact first. A complete dispatch stoppage without a workaround always goes to on-call, even when label size is mentioned. A workaround makes impact partial. Use routine help otherwise, except unclear or unrelated requests which go to review. Ask for scope if it is unknown. For clarity, choose the next action separately from the route."
+}

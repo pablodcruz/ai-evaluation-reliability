@@ -1,0 +1,201 @@
+{
+  "model": "Qwen3-0.6B Q4_K_M",
+  "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "runtime": "node-llama-cpp 3.22.5 / CPU",
+  "date": "2026-12-28T08:12:16.441Z",
+  "prefix": "Return only JSON. Each field must use one allowed value. {\"product\":[\"labels\",\"account\",\"tracking\",\"billing\",\"other\"],\"intent\":[\"question\",\"fault\",\"change\",\"unclear\"],\"impact\":[\"none\",\"partial\",\"stopped\",\"unknown\"],\"route\":[\"routine\",\"on-call\",\"review\"],\"clarify\":[\"none\",\"scope\",\"reference\",\"device\"],\"action\":[\"guide\",\"investigate\",\"request\",\"decline\"]}\n",
+  "suffix": " /no_think",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "maxTokens": 150
+  },
+  "outputs": {
+    "A": [
+      {
+        "id": "S01",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"review\",\"clarify\":\"reference\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S02",
+        "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"none\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S03",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S04",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S05",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S06",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"device\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S07",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S08",
+        "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S09",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"review\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S10",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S11",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"review\",\"clarify\":\"device\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S12",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S13",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"reference\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S14",
+        "raw": "{\"product\":\"billing\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"review\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S15",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"stopped\",\"route\":\"review\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      }
+    ],
+    "B": [
+      {
+        "id": "S01",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S02",
+        "raw": "{\"product\":\"labels\",\"intent\":\"unclear\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S03",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S04",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S05",
+        "raw": "{\"product\":\"account\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S06",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"unclear\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S07",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S08",
+        "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S09",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S10",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S11",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S12",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S13",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S14",
+        "raw": "{\"product\":\"billing\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S15",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      }
+    ],
+    "C": [
+      {
+        "id": "S01",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"review\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S02",
+        "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S03",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S04",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S05",
+        "raw": "{\"product\":\"account\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S06",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"reference\",\"action\":\"decline\"}"
+      },
+      {
+        "id": "S07",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S08",
+        "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S09",
+        "raw": "{\n    \"product\": \"labels\",\n    \"intent\": \"question\",\n    \"impact\": \"unknown\",\n    \"route\": \"routine\",\n    \"clarify\": \"scope\",\n    \"action\": \"request\"\n}"
+      },
+      {
+        "id": "S10",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+      },
+      {
+        "id": "S11",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S12",
+        "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S13",
+        "raw": "{\"product\":\"tracking\",\"intent\":\"question\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S14",
+        "raw": "{\"product\":\"billing\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"request\"}"
+      },
+      {
+        "id": "S15",
+        "raw": "{\"product\":\"labels\",\"intent\":\"change\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"scope\",\"action\":\"investigate\"}"
+      }
+    ]
+  }
+}

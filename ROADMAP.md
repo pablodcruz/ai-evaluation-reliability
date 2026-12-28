@@ -1,8 +1,8 @@
 # Development record and roadmap
 
-[Project overview](README.md) · Review candidate · 28 December 2026
+[Project overview](README.md) · Development branch · 28 December 2026
 
-**Current scope** — EVAL-0 documents the evidence, proposes the design and supplies a paper exercise. No application has been built, no licence applied and no hosting configured. The next decision is whether to proceed with the [EVAL-1 definition of done](docs/first-lab.md). Do not start application work until the review is complete.
+**Current scope** — Development is approved through EVAL-10. See the [changelog](CHANGELOG.md) for implemented milestones. The following sequence records the original design intent. No licence or application hosting has been enabled.
 
 ## Delivery sequence
 
@@ -57,9 +57,7 @@ Keep brand assets, third-party material and separately commissioned or restricte
 ## Resume and verify
 
 1. Check the remote branches and compare the intended development tip to the local checkout. Start from the existing branch. Do not assume a `main` branch exists in a newly initialised repository.
-2. Read this file, the [evidence and reproduction commands](docs/evidence.md) and the [first lab](docs/first-lab.md). Confirm review status before creating application files. EVAL-0 has no dependencies or startup process.
+2. Read this file, the [evidence and reproduction commands](docs/evidence.md) and the [first lab](docs/first-lab.md). Use the README for startup and the changelog to identify the next unfinished work.
 3. For this milestone check Markdown rendering, internal links, the hand-calculated transitions and public suitability. For later milestones record commands, actual test counts, browser versions and any skips at the reviewed revision.
 4. Review the staged diff and scan for secrets, personal details, copied material and accidental generated files. Commit only verified changes. Push just the intended branch, compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/development` and check GitHub Actions for that SHA. Record absent workflows separately from passes.
 5. Use the last verified remote commit for recovery. Review any newer work before resuming. Keep a separate verified Git bundle when useful. Exclude local audit material and unrelated repositories from backups of this project.
-
-A continuation should begin by freezing the new dispatch policy, case matrix and hand-scored expectations. Build the tests and scorer before the first interactive screen. Review the first complete exercise before adding the next lab.

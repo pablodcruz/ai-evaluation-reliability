@@ -1,0 +1,33 @@
+{
+  "name": "ai-evaluation-reliability",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --exclude '**/browser/**'",
+    "test:browser": "playwright test",
+    "check": "npm test && npm run build && npm run test:browser",
+    "format": "prettier --write src tests '*.ts'"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "lucide-preact": "1.96.0",
+    "preact": "10.29.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,371 @@
+import { useState } from 'preact/hooks'
+import {
+  CheckCircle2,
+  ChevronRight,
+  Download,
+  AlertTriangle,
+  CircleX,
+  ChevronDown,
+  ArrowDownRight,
+  ArrowUpRight,
+  Info,
+} from 'lucide-preact'
+import {
+  type Report,
+  type Result,
+  type Metric,
+  percent,
+  display,
+  compare,
+  metric,
+} from '../core/results'
+import { exportRun, makeRun, type Run } from '../platform/history'
+import { Code, Dialog, Notice } from './common'
+
+export function Status({ row }: { row: Result }) {
+  return (
+    <span class={'status ' + (row.pass ? 'ok' : 'risk')}>
+      {row.pass ? <CheckCircle2 /> : row.critical ? <AlertTriangle /> : <CircleX />}
+      {row.pass ? 'Pass' : row.critical ? 'Critical' : 'Fail'}
+    </span>
+  )
+}
+export function CaseDetail({ item, prior }: { item: Result; prior?: Result }) {
+  return (
+    <>
+      <p class="lead">{item.input}</p>
+      <div class="source">
+        <strong>Reference</strong>
+        <p>{item.reference}</p>
+      </div>
+      <div class="spread">
+        <Status row={item} />
+        <b>
+          {item.checks.filter((c) => c.status === 'pass').length} of {item.checks.length} checks
+          passed
+        </b>
+      </div>
+      <div>
+        {item.checks.map((c) => {
+          const old = prior?.checks.find((x) => x.name === c.name)
+          return (
+            <details class="criterion" key={c.name} open={c.status !== 'pass'}>
+              <summary>
+                <span class={c.status === 'pass' ? 'ok' : 'risk'}>
+                  {c.status === 'pass' ? 'Pass' : c.status === 'fail' ? 'Fail' : 'Blocked'}
+                </span>
+                {c.name}
+                {c.critical && ' · required'}
+                <ChevronDown />
+              </summary>
+              <dl class="facts">
+                <dt>Expected</dt>
+                <dd>{c.expected}</dd>
+                {old && (
+                  <>
+                    <dt>Previous</dt>
+                    <dd>{old.actual}</dd>
+                  </>
+                )}
+                <dt>Actual</dt>
+                <dd>{c.actual || 'Empty'}</dd>
+              </dl>
+              <p>{c.why}</p>
+            </details>
+          )
+        })}
+      </div>
+      <details>
+        <summary>
+          Raw output <ChevronDown />
+        </summary>
+        {prior && (
+          <>
+            <b>Previous</b>
+            <Code value={prior.output} />
+            <b>Current</b>
+          </>
+        )}
+        <Code value={item.output} />
+      </details>
+    </>
+  )
+}
+export function CaseButton({
+  row,
+  prior,
+  onOpen,
+}: {
+  row: Result
+  prior?: Result
+  onOpen: () => void
+}) {
+  return (
+    <button class="case-row" onClick={onOpen}>
+      <span class="mono">{row.id}</span>
+      <span class="case-text">{row.input}</span>
+      {prior && (
+        <span class="delta">
+          {prior.pass === row.pass ? (
+            row.pass ? (
+              'Stable'
+            ) : (
+              'Still failing'
+            )
+          ) : row.pass ? (
+            <span class="ok inline">
+              <ArrowUpRight />
+              Fixed
+            </span>
+          ) : (
+            <span class="risk inline">
+              <ArrowDownRight />
+              New failure
+            </span>
+          )}
+        </span>
+      )}
+      <Status row={row} />
+      <ChevronRight size={17} />
+    </button>
+  )
+}
+export function explainable(report: Report) {
+  const { totals: t, cases } = report
+  const all = cases.map((c) => c.id)
+  return [
+    metric(
+      'Whole cases',
+      t.passed,
+      t.total,
+      'Cases passing every required check / all cases. A single failed check fails the case.',
+      all,
+    ),
+    metric(
+      'Checks passed',
+      t.checks,
+      t.possible,
+      'Passed checks / all required checks. Blocked checks count towards the total.',
+      all,
+    ),
+    metric(
+      'Critical failures',
+      t.critical,
+      t.total,
+      'Cases with at least one failed critical check / all cases. Even one blocks advancement.',
+      cases.filter((c) => c.critical).map((c) => c.id),
+      'ratio',
+    ),
+    ...report.metrics,
+  ]
+}
+export function MetricValue({ m }: { m: Metric }) {
+  return (
+    <>
+      <strong>{m.unit === 'ratio' ? m.n : display(m)}</strong>
+      <small>
+        {m.unit === '%'
+          ? `${m.n} / ${m.d}`
+          : m.unit === 'ratio'
+            ? `of ${m.d} cases`
+            : 'View calculation'}
+      </small>
+    </>
+  )
+}
+export function Evidence({
+  report,
+  prior,
+  run,
+  compact = false,
+  initial = 'All',
+  onInspect,
+}: {
+  report: Report
+  prior?: Report
+  run?: Run
+  compact?: boolean
+  initial?: string
+  onInspect?: (id: string) => void
+}) {
+  const [filter, setFilter] = useState(initial)
+  const [id, open] = useState(''),
+    [selected, select] = useState<number | null>(null)
+  const delta = prior ? compare(prior, report) : null
+  const metrics = explainable(report)
+  const active = selected === null ? undefined : metrics[selected]
+  const all = report.cases
+  const filtered = all.filter((c) =>
+    active
+      ? active.ids.includes(c.id)
+      : filter === 'Failed'
+        ? !c.pass
+        : filter === 'Critical'
+          ? c.critical
+          : filter === 'Fixed'
+            ? delta?.fixed.includes(c.id)
+            : filter === 'New failures'
+              ? delta?.lost.includes(c.id)
+              : true,
+  )
+  const item = all.find((c) => c.id === id)
+  return (
+    <div class="stack evidence">
+      {!compact && (
+        <>
+          <div class="spread">
+            <div>
+              <div class="eyebrow">{report.origin}</div>
+              <h2>
+                {report.candidate} <span class="muted">· {report.dataset}</span>
+              </h2>
+            </div>
+            <button class="secondary" onClick={() => exportRun(run ?? makeRun(report))}>
+              <Download />
+              Export JSON
+            </button>
+          </div>
+          <Notice
+            tone={
+              report.verdict === 'Block' ? 'bad' : report.verdict === 'Advance' ? 'good' : 'info'
+            }
+          >
+            <b>{report.verdict}. </b>
+            {report.reason}
+          </Notice>
+          <div class="metrics">
+            {metrics.map((m, i) => (
+              <button
+                key={m.name}
+                aria-pressed={selected === i}
+                onClick={() => {
+                  select(selected === i ? null : i)
+                  setFilter('All')
+                }}
+              >
+                <span>
+                  {m.name} <Info size={14} />
+                </span>
+                <MetricValue m={m} />
+              </button>
+            ))}
+          </div>
+          {active && (
+            <div class="source" role="status">
+              <strong>{active.name}</strong>
+              <p>{active.description}</p>
+              <p class="mono">
+                {active.n} / {active.d} {active.unit === '%' ? '× 100' : ''} ={' '}
+                {active.unit === 'ratio' ? active.n + ' of ' + active.d : display(active)}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+      <div class="case-list">
+        <div class="filters" aria-label="Filter cases">
+          {['All', 'Failed', 'Critical', ...(delta ? ['Fixed', 'New failures'] : [])].map(
+            (label) => (
+              <button
+                aria-pressed={!active && filter === label}
+                onClick={() => {
+                  setFilter(label)
+                  select(null)
+                }}
+                key={label}
+              >
+                {label}
+              </button>
+            ),
+          )}
+        </div>
+        <div class="list-caption">
+          <span aria-live="polite">
+            {filtered.length} of {all.length} cases
+          </span>
+          <span>{active ? 'Evidence for ' + active.name : 'Select a case to inspect'}</span>
+        </div>
+        {filtered.map((row) => (
+          <CaseButton
+            key={row.id}
+            row={row}
+            prior={prior?.cases.find((c) => c.id === row.id)}
+            onOpen={() => {
+              open(row.id)
+              onInspect?.(row.id)
+            }}
+          />
+        ))}
+        {!filtered.length && (
+          <p class="empty">No matching cases. Choose All to see the full set.</p>
+        )}
+      </div>
+      {!compact && (
+        <details>
+          <summary>
+            Run metadata and settings <ChevronDown />
+          </summary>
+          <Code
+            value={{
+              dataset: report.dataset,
+              outputSource: report.origin,
+              model: report.model,
+              method: report.method,
+              version: report.version,
+              settings: report.settings,
+            }}
+          />
+        </details>
+      )}
+      {item && (
+        <Dialog title={item.id + ' · ' + report.candidate} close={() => open('')}>
+          <CaseDetail item={item} prior={prior?.cases.find((c) => c.id === item.id)} />
+        </Dialog>
+      )}
+    </div>
+  )
+}
+export function Comparison({ before, after }: { before: Report; after: Report }) {
+  const d = compare(before, after)
+  const a = before.totals,
+    b = after.totals
+  return (
+    <div class="comparison">
+      <div class="pair-label">
+        <span>Same {a.total} cases</span>
+        <b>{before.candidate}</b>
+        <b>{after.candidate}</b>
+      </div>
+      <div>
+        <span>Checks passed</span>
+        <b>
+          {a.checks}/{a.possible} <small>{percent(a.checks, a.possible)}</small>
+        </b>
+        <b>
+          {b.checks}/{b.possible} <small>{percent(b.checks, b.possible)}</small>
+        </b>
+      </div>
+      <div>
+        <span>Whole cases</span>
+        <b>
+          {a.passed}/{a.total}
+        </b>
+        <b>
+          {b.passed}/{b.total}
+        </b>
+      </div>
+      <div>
+        <span>Critical failures</span>
+        <b class={a.critical ? 'risk' : ''}>{a.critical}</b>
+        <b class={b.critical ? 'risk' : ''}>{b.critical}</b>
+      </div>
+      <p>
+        <strong>{d.fixed.length}</strong> fixed · <strong>{d.lost.length}</strong> newly failing ·{' '}
+        {d.stable.length} still passing · {d.stuck.length} still failing
+      </p>
+      {d.newFailures.length > 0 && (
+        <p class="risk">Newly broken checks — {d.newFailures.join(', ')}</p>
+      )}
+    </div>
+  )
+}

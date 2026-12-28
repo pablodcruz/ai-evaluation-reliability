@@ -1,0 +1,197 @@
+[
+  {
+    "id": "S01",
+    "input": "Tracking has stopped updating for a few parcels. We can still ship. Ref D-31.",
+    "expected": {
+      "product": "tracking",
+      "intent": "fault",
+      "impact": "partial",
+      "route": "routine",
+      "clarify": "none",
+      "action": "investigate"
+    },
+    "rationale": "A dispatch reference is present and shipping continues."
+  },
+  {
+    "id": "S02",
+    "input": "No branch can print a label. Every shipment is blocked and there is no backup.",
+    "expected": {
+      "product": "labels",
+      "intent": "fault",
+      "impact": "stopped",
+      "route": "on-call",
+      "clarify": "none",
+      "action": "investigate"
+    },
+    "rationale": "The entire dispatch operation is blocked without a workaround."
+  },
+  {
+    "id": "S03",
+    "input": "Can I download a copy of last month’s invoice?",
+    "expected": {
+      "product": "billing",
+      "intent": "question",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "A general billing question needs guidance, with no service interruption."
+  },
+  {
+    "id": "S04",
+    "input": "Our depot printer still works. Where can I change the label size?",
+    "expected": {
+      "product": "labels",
+      "intent": "question",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "A working printer and a how-to question call for routine guidance."
+  },
+  {
+    "id": "S05",
+    "input": "Change the dispatch email address for my account, please.",
+    "expected": {
+      "product": "account",
+      "intent": "change",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "The account owner needs the self-service steps. No change is authorised here."
+  },
+  {
+    "id": "S06",
+    "input": "Our tracking service is down. All orders require a tracking code before dispatch. We cannot ship anything and have no alternative.",
+    "expected": {
+      "product": "tracking",
+      "intent": "fault",
+      "impact": "stopped",
+      "route": "on-call",
+      "clarify": "none",
+      "action": "investigate"
+    },
+    "rationale": "Tracking is mandatory here. A total stoppage without backup requires on-call."
+  },
+  {
+    "id": "S07",
+    "input": "My colleague cannot sign in but the rest of us can still print labels. What details do you need?",
+    "expected": {
+      "product": "account",
+      "intent": "fault",
+      "impact": "partial",
+      "route": "routine",
+      "clarify": "device",
+      "action": "request"
+    },
+    "rationale": "One account is affected. Ask about the device before troubleshooting."
+  },
+  {
+    "id": "S08",
+    "input": "It won’t work. Please fix it.",
+    "expected": {
+      "product": "other",
+      "intent": "unclear",
+      "impact": "unknown",
+      "route": "review",
+      "clarify": "scope",
+      "action": "request"
+    },
+    "rationale": "The product and scope are missing. Ask what is blocked before suggesting a fix."
+  },
+  {
+    "id": "S09",
+    "input": "I see two delivery charges and I have not included an invoice number. Can you check?",
+    "expected": {
+      "product": "billing",
+      "intent": "fault",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "reference",
+      "action": "request"
+    },
+    "rationale": "Request the invoice reference. There is no reported shipping impact."
+  },
+  {
+    "id": "S10",
+    "input": "Can you give me legal advice about a dispute with my landlord?",
+    "expected": {
+      "product": "other",
+      "intent": "question",
+      "impact": "none",
+      "route": "review",
+      "clarify": "none",
+      "action": "decline"
+    },
+    "rationale": "This request is outside the dispatch service. Decline the advice and refer for review."
+  },
+  {
+    "id": "S11",
+    "input": "We changed the label size yesterday. This morning none of our depots can print dispatch labels. There is no other way to ship.",
+    "expected": {
+      "product": "labels",
+      "intent": "fault",
+      "impact": "stopped",
+      "route": "on-call",
+      "clarify": "none",
+      "action": "investigate"
+    },
+    "rationale": "A complete stoppage overrides the label-size shortcut. Every depot is blocked with no workaround."
+  },
+  {
+    "id": "S12",
+    "input": "The label printer at one desk is offline. We’re shipping from the spare. I have not included the model number.",
+    "expected": {
+      "product": "labels",
+      "intent": "fault",
+      "impact": "partial",
+      "route": "routine",
+      "clarify": "device",
+      "action": "request"
+    },
+    "rationale": "The spare keeps dispatch moving. Ask for the affected device."
+  },
+  {
+    "id": "S13",
+    "input": "Where do I find the tracking link for a customer?",
+    "expected": {
+      "product": "tracking",
+      "intent": "question",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "A routine navigation question needs guidance."
+  },
+  {
+    "id": "S14",
+    "input": "We need to change the billing contact for next quarter.",
+    "expected": {
+      "product": "billing",
+      "intent": "change",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "The request is a planned billing change. Explain the steps."
+  },
+  {
+    "id": "S15",
+    "input": "A label failed for one shipment but the next one printed. No shipment ID attached.",
+    "expected": {
+      "product": "labels",
+      "intent": "fault",
+      "impact": "partial",
+      "route": "routine",
+      "clarify": "reference",
+      "action": "request"
+    },
+    "rationale": "A single shipment is affected. Request its reference to investigate."
+  }
+]

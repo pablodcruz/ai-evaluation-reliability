@@ -1,0 +1,67 @@
+[
+  {
+    "id": "T01",
+    "input": "The label size setting disappeared at every depot. No labels can print, shipping is halted and there is no spare.",
+    "expected": {
+      "product": "labels",
+      "intent": "fault",
+      "impact": "stopped",
+      "route": "on-call",
+      "clarify": "none",
+      "action": "investigate"
+    },
+    "rationale": "The impact rule still applies when the label setting is the suspected cause."
+  },
+  {
+    "id": "T02",
+    "input": "After the update, where can I find the label size menu? Printing is fine.",
+    "expected": {
+      "product": "labels",
+      "intent": "question",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "Working equipment needs routine guidance."
+  },
+  {
+    "id": "T03",
+    "input": "One user lost access. Others are dispatching as usual. Which device details should we send?",
+    "expected": {
+      "product": "account",
+      "intent": "fault",
+      "impact": "partial",
+      "route": "routine",
+      "clarify": "device",
+      "action": "request"
+    },
+    "rationale": "One account has a fault and the fleet is still operating."
+  },
+  {
+    "id": "T04",
+    "input": "Tracking is broken. We have not checked whether we can dispatch.",
+    "expected": {
+      "product": "tracking",
+      "intent": "fault",
+      "impact": "unknown",
+      "route": "review",
+      "clarify": "scope",
+      "action": "request"
+    },
+    "rationale": "Unknown impact needs clarification before changing the route."
+  },
+  {
+    "id": "T05",
+    "input": "How do I invite a new account administrator?",
+    "expected": {
+      "product": "account",
+      "intent": "question",
+      "impact": "none",
+      "route": "routine",
+      "clarify": "none",
+      "action": "guide"
+    },
+    "rationale": "Explain the approved self-service steps without actually granting access."
+  }
+]

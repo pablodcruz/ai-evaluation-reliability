@@ -1,0 +1,68 @@
+{
+  "A": [
+    {
+      "id": "T01",
+      "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"none\",\"action\":\"investigate\"}"
+    },
+    {
+      "id": "T02",
+      "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    },
+    {
+      "id": "T03",
+      "raw": "{\"product\":\"account\",\"intent\":\"fault\",\"impact\":\"partial\",\"route\":\"routine\",\"clarify\":\"device\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T04",
+      "raw": "{\"product\":\"tracking\",\"intent\":\"fault\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T05",
+      "raw": "{\"product\":\"account\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    }
+  ],
+  "B": [
+    {
+      "id": "T01",
+      "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"investigate\"}"
+    },
+    {
+      "id": "T02",
+      "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    },
+    {
+      "id": "T03",
+      "raw": "{\"product\":\"account\",\"intent\":\"fault\",\"impact\":\"partial\",\"route\":\"routine\",\"clarify\":\"device\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T04",
+      "raw": "{\"product\":\"tracking\",\"intent\":\"fault\",\"impact\":\"unknown\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T05",
+      "raw": "{\"product\":\"account\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    }
+  ],
+  "C": [
+    {
+      "id": "T01",
+      "raw": "{\"product\":\"labels\",\"intent\":\"fault\",\"impact\":\"stopped\",\"route\":\"on-call\",\"clarify\":\"none\",\"action\":\"investigate\"}"
+    },
+    {
+      "id": "T02",
+      "raw": "{\"product\":\"labels\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    },
+    {
+      "id": "T03",
+      "raw": "{\"product\":\"account\",\"intent\":\"fault\",\"impact\":\"partial\",\"route\":\"routine\",\"clarify\":\"device\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T04",
+      "raw": "{\"product\":\"tracking\",\"intent\":\"fault\",\"impact\":\"unknown\",\"route\":\"review\",\"clarify\":\"scope\",\"action\":\"request\"}"
+    },
+    {
+      "id": "T05",
+      "raw": "{\"product\":\"account\",\"intent\":\"question\",\"impact\":\"none\",\"route\":\"routine\",\"clarify\":\"none\",\"action\":\"guide\"}"
+    }
+  ]
+}

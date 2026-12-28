@@ -1,0 +1,100 @@
+import { test, expect, button, accessible, fits } from './helpers'
+import { readFile } from 'node:fs/promises'
+test('predict, inspect by keyboard, repair, transfer and reflect', async ({ page: p }) => {
+  await p.goto('/')
+  await button(p, 'View policy').click()
+  await expect(p.getByRole('dialog')).toContainText('workaround')
+  await p.keyboard.press('Escape')
+  await expect(button(p, 'View policy')).toBeFocused()
+  await button(p, /Send to routine/).click()
+  await button(p, 'Compare 15 tickets').click()
+  await expect(p.getByText('119/120', { exact: false })).toBeVisible()
+  const row = button(p, /S11/)
+  await row.focus()
+  await p.keyboard.press('Enter')
+  await expect(p.getByRole('dialog')).toContainText('Escalation')
+  await p.keyboard.press('Escape')
+  await expect(row).toBeFocused()
+  await button(p, 'Try a repair').click()
+  await button(p, /Lower the minimum/).click()
+  await expect(p.getByRole('status').filter({ hasText: 'threshold' })).toBeVisible()
+  await button(p, /Check for a complete/).click()
+  await button(p, 'Run comparison').click()
+  await button(p, 'Prompt C').click()
+  await button(p, 'Try a transfer case').click()
+  await button(p, 'On-call team').click()
+  await button(p, 'Flag for review').click()
+  await button(p, 'Mark complete').click()
+  await p.reload()
+  await expect(p.getByRole('progressbar').first()).toHaveJSProperty('value', 1)
+  await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(p.locator('.runs button')).toHaveCount(5)
+})
+test('recorded run has distinct provenance, JSON export, import and explicit reset', async ({
+  page: p,
+}) => {
+  await p.goto('/#/eval-1')
+  await p.getByText('Replay a real model run').click()
+  await button(p, 'Score recordings').click()
+  await expect(p.getByText('Local model recording', { exact: true })).toBeVisible()
+  const download = p.waitForEvent('download')
+  await button(p, 'Export JSON').click()
+  const file = await (await download).path()
+  const data = JSON.parse(await readFile(file, 'utf8'))
+  expect(data.run.report.totals.checks).toBe(76)
+  await button(p, 'Settings').click()
+  await button(p, 'Reset progress').click()
+  await button(p, 'Reset all progress').click()
+  await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(p.getByText('Start with a pair of prompts')).toBeVisible()
+  await p.locator('input[type=file]').setInputFiles({
+    name: 'test.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  })
+  await expect(p.getByText('External report', { exact: false })).toBeVisible()
+  await expect(p.getByText('Local model recording', { exact: true })).toBeVisible()
+})
+test('initial view and case inspector are accessible', async ({ page: p }) => {
+  await p.goto('/')
+  await expect(button(p, 'View policy')).toBeVisible()
+  await accessible(p)
+  await button(p, /more evidence/).click()
+  await accessible(p)
+  await button(p, /S11/).click()
+  await accessible(p)
+})
+test('blocked storage continues in memory', async ({ page: p }) => {
+  await p.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw Error('denied')
+      },
+    }),
+  )
+  await p.goto('/')
+  await button(p, /more evidence/).click()
+  await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(p.locator('.runs button')).toHaveCount(2)
+  await expect(p.getByText(/memory/).first()).toBeVisible()
+})
+test.describe('touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 710 } })
+  test('narrow device can operate controls, open a case and return', async ({ page: p }) => {
+    await p.goto('/')
+    await button(p, /Page the on-call/).tap()
+    await fits(p)
+    await button(p, 'Compare 15 tickets').tap()
+    await fits(p)
+    await button(p, /S11/).tap()
+    await fits(p)
+    await button(p, 'Close dialog').tap()
+    await button(p, 'Try a repair').tap()
+    await button(p, /Check for a complete/).tap()
+    await fits(p)
+    await p.getByRole('link', { name: 'Dashboard', exact: true }).tap()
+    await fits(p)
+    await button(p, /Critical failures/).tap()
+    await expect(button(p, /S11/)).toBeVisible()
+  })
+})
