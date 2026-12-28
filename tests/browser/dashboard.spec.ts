@@ -32,3 +32,32 @@ test('bad imported totals preserve the previously selected evidence', async ({ p
   await expect(p.getByText(/Cannot open that report/)).toBeVisible()
   await expect(button(p, 'Escalation · 1/15')).toBeVisible()
 })
+test('separate settings changes from verdicts and search for terms offline', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 360, height: 800 })
+  await p.goto('/#/dashboard')
+  await p.getByText('What changed between runs?').click()
+  await expect(p.locator('.setting-diff')).toContainText('Route any mention')
+  await fits(p)
+  await p.getByRole('combobox', { name: 'Exercise', exact: true }).selectOption('4')
+  await expect(
+    p.getByRole('group', { name: 'Comparable runs in order' }).getByRole('button'),
+  ).toHaveCount(2)
+  await button(p, /Rubric v2/).click()
+  await p.getByText('What changed between runs?').click()
+  await expect(p.locator('.setting-diff')).toContainText('Permission veto')
+  await button(p, 'Help').click()
+  const dialog = p.getByRole('dialog')
+  await dialog.getByText('Evaluation glossary').click()
+  const term = dialog.getByRole('searchbox', { name: 'Find a term' })
+  await term.fill('recall')
+  await expect(dialog.getByText('1 term')).toBeVisible()
+  await expect(dialog.getByText(/Of all relevant items/)).toBeVisible()
+  await fits(p)
+  await accessible(p)
+  await term.fill('nonexistent')
+  await expect(dialog.getByText(/No matching terms/)).toBeVisible()
+  await button(p, 'Close dialog').click()
+  await expect(p.locator('.setting-diff')).toContainText('Permission veto')
+})

@@ -2,6 +2,13 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10e · Worked comparisons and an offline glossary
+
+- Offer 19 reproducible examples across six activities. Judge and feedback histories still require learner input.
+- Expose the changed prompt, policy or settings alongside the pass and regression counts.
+- Add a searchable 31-term glossary in Help. Check the glossary, settings and mobile reflow in rendered browser tests.
+- The previous cross-browser check passed on all three engines after the claim selector repair.
+
 ## EVAL-10d · Cross-question checks and an independent report audit
 
 - Reapply a retrieval policy to all five original questions and inspect judge replies under each presentation change.

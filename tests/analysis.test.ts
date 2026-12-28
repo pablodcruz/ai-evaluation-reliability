@@ -22,3 +22,16 @@ test('failure filters preserve counts, eligible denominators and case keys', () 
   expect(categories.find((c) => c.name === 'Permission')?.ids).toEqual(['P09.2'])
   expect(categories.find((c) => c.name === 'Privacy')?.ids).toEqual(['P05.2'])
 })
+
+import { workedExamples } from '../src/core/examples'
+import { replay } from '../src/core/replay'
+test('worked examples reproduce in comparable groups without inventing a human review', () => {
+  const samples = workedExamples()
+  expect(samples).toHaveLength(19)
+  expect(new Set(samples.map((r) => r.lab))).toEqual(new Set([1, 2, 3, 4, 6, 8]))
+  for (const x of samples) {
+    expect(replay(x)).toEqual(x)
+    expect(samples.some((r) => r !== x && compatible(r, x))).toBe(true)
+    expect(x.settings.review).toBeUndefined()
+  }
+})

@@ -23,6 +23,7 @@ import { Sandbox } from './modules/Sandbox'
 import { FlaskConical } from 'lucide-preact'
 import { Dashboard } from './modules/Dashboard'
 import { Dialog, Notice, repo } from './ui/common'
+import { Glossary } from './ui/Glossary'
 import { Sculpture } from './ui/Sculpture'
 import './style.css'
 
@@ -290,6 +291,7 @@ function App() {
                 </a>{' '}
                 with a suggested timetable and discussion prompts.
               </p>
+              <Glossary />
               <h3>Where the scores come from</h3>
               <p>
                 Each activity names its evidence. Teaching fixtures are written examples. Recordings

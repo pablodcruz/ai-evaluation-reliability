@@ -2066,3 +2066,25 @@ details .facts {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.glossary dt {
+  font-size: 1.06rem;
+  font-weight: 690;
+}
+.glossary dd {
+  margin: 0.25rem 0 1.05rem;
+  max-width: 59ch;
+}
+.setting-diff .facts {
+  margin-top: 0.4rem;
+}
+.setting-diff dd {
+  font-weight: 450;
+}
+.setting-diff .group {
+  padding-block: 0.9rem;
+}
+@media (max-width: 480px) {
+  .setting-diff .facts {
+    grid-template-columns: 1fr;
+  }
+}

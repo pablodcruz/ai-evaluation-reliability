@@ -4,9 +4,8 @@ import { useSession } from '../platform/session'
 import { readRun, makeRun, type Run } from '../platform/history'
 import { display, percent, type Report, type Metric } from '../core/results'
 import { compatible } from '../core/analysis'
-import { against, dispatch } from '../core/triage'
-import { recorded } from '../core/recordings'
-import { builds, release } from '../core/release'
+import { workedExamples } from '../core/examples'
+import { Changes } from '../ui/Changes'
 import { Comparison, Evidence, explainable } from '../ui/evidence'
 import { Notice, Select } from '../ui/common'
 import { modules } from './index'
@@ -15,18 +14,6 @@ const time = (stamp: string) =>
   new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
 const name = (r: Report) => (r.lab === 1 ? 'Prompt ' + r.candidate : r.candidate)
 const label = (n: number) => (n === 9 ? 'Sandbox' : (modules[n - 1]?.name ?? 'Other'))
-function examples() {
-  const pair = against(dispatch('A'), dispatch('B'))
-  return [
-    pair.a,
-    pair.b,
-    against(dispatch('A'), dispatch('C')).b,
-    ...(['A', 'B', 'C'] as const).map(
-      (id) => against(recorded(id === 'A' ? 'B' : 'A'), recorded(id)).b,
-    ),
-    ...builds.map((id) => release(id)),
-  ].map(makeRun)
-}
 function value(m: Metric) {
   return m.unit === 'ratio' ? m.n + ' / ' + m.d : m.unit === '%' ? percent(m.n, m.d) : display(m)
 }
@@ -102,7 +89,7 @@ function Trend({ rows, current, open }: { rows: Row[]; current: Run; open: (r: R
 }
 export function Dashboard() {
   const { runs } = useSession()
-  const [samples] = useState(examples)
+  const [samples] = useState(() => workedExamples().map(makeRun))
   const [example, setExample] = useState(!runs.length)
   const [imported, setImported] = useState<Run | null>(null),
     [message, notify] = useState('')
@@ -275,7 +262,12 @@ export function Dashboard() {
                           value={base?.id ?? ''}
                           onValue={setBase}
                         />
-                        {base && <Comparison before={base.report} after={view} />}
+                        {base && (
+                          <>
+                            <Comparison before={base.report} after={view} />
+                            <Changes before={base.report} after={view} />
+                          </>
+                        )}
                         <small>
                           Same cases, reference, evaluator and output source. Changing the baseline
                           here leaves the original verdict intact.
@@ -284,6 +276,12 @@ export function Dashboard() {
                     </details>
                   )}
                 </>
+              )}
+              {example && (
+                <small>
+                  Judge and feedback exercises use your own decisions. Find them under My runs after
+                  you take part.
+                </small>
               )}
               {!example && (
                 <details>
