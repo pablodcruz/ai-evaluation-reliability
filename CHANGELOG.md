@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-9a · Integrated dashboard
+
+- Added selectable comparisons and failure filters across exercises, with a read-only worked example view separate from local history.
+- Restricted trend groups to compatible cases, references, output origins, models and evaluator versions.
+
 ## EVAL-8 · Release decision and offline evaluation report
 
 - Added five synthetic builds and 180 attempts covering repeatability, retrieval, action safety, cost and latency.

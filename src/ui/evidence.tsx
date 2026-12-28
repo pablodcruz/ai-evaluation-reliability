@@ -1,3 +1,4 @@
+import { failedChecks } from '../core/analysis'
 import { useState } from 'preact/hooks'
 import {
   CheckCircle2,
@@ -179,6 +180,7 @@ export function Evidence({
   run,
   compact = false,
   inspectOnly = false,
+  categories = false,
   initial = 'All',
   onInspect,
 }: {
@@ -187,6 +189,7 @@ export function Evidence({
   run?: Run
   compact?: boolean
   inspectOnly?: boolean
+  categories?: boolean
   initial?: string
   onInspect?: (id: string) => void
 }) {
@@ -195,7 +198,8 @@ export function Evidence({
     [selected, select] = useState<number | null>(null)
   const delta = prior ? compare(prior, report) : null
   const metrics = explainable(report)
-  const active = selected === null ? undefined : metrics[selected]
+  const groups = categories ? failedChecks(report) : []
+  const active = selected === null ? undefined : [...metrics, ...groups][selected]
   const all = report.cases
   const filtered = all.filter((c) =>
     active
@@ -256,6 +260,29 @@ export function Evidence({
               </button>
             ))}
           </div>
+          {groups.length > 0 && (
+            <div class="stack failure-groups">
+              <h3>Failure categories</h3>
+              <p class="small">
+                Choose a check to inspect its failures. Counts include blocked checks and can
+                overlap.
+              </p>
+              <div class="filters">
+                {groups.map((m, i) => (
+                  <button
+                    key={m.name}
+                    aria-pressed={selected === metrics.length + i}
+                    onClick={() => {
+                      select(selected === metrics.length + i ? null : metrics.length + i)
+                      setFilter('All')
+                    }}
+                  >
+                    {m.name} · {m.n}/{m.d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {active && (
             <div class="source" role="status">
               <strong>{active.name}</strong>

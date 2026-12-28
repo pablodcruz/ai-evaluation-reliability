@@ -1,54 +1,166 @@
 import { useState } from 'preact/hooks'
-import { ArrowRight, Upload, Download } from 'lucide-preact'
+import { ArrowRight, Upload, ChevronDown, ChartBar, History, CircleAlert } from 'lucide-preact'
 import { useSession } from '../platform/session'
-import { readRun, exportRun, type Run } from '../platform/history'
-import { compare, percent } from '../core/results'
-import { Comparison, Evidence } from '../ui/evidence'
+import { readRun, makeRun, type Run } from '../platform/history'
+import { display, percent, type Report, type Metric } from '../core/results'
+import { compatible } from '../core/analysis'
+import { against, dispatch } from '../core/triage'
+import { recorded } from '../core/recordings'
+import { builds, release } from '../core/release'
+import { Comparison, Evidence, explainable } from '../ui/evidence'
 import { Notice, Select } from '../ui/common'
+import { modules } from './index'
 
 const time = (stamp: string) =>
-  new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-const label = (run: Run) => run.report.candidate + ' · ' + time(run.time)
+  new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
+const name = (r: Report) => (r.lab === 1 ? 'Prompt ' + r.candidate : r.candidate)
+const label = (n: number) => (n === 9 ? 'Sandbox' : (modules[n - 1]?.name ?? 'Other'))
+function examples() {
+  const pair = against(dispatch('A'), dispatch('B'))
+  return [
+    pair.a,
+    pair.b,
+    against(dispatch('A'), dispatch('C')).b,
+    ...(['A', 'B', 'C'] as const).map(
+      (id) => against(recorded(id === 'A' ? 'B' : 'A'), recorded(id)).b,
+    ),
+    ...builds.map((id) => release(id)),
+  ].map(makeRun)
+}
+function value(m: Metric) {
+  return m.unit === 'ratio' ? m.n + ' / ' + m.d : m.unit === '%' ? percent(m.n, m.d) : display(m)
+}
+type Row = { run: Run; caption: string }
+function Trend({ rows, current, open }: { rows: Row[]; current: Run; open: (r: Run) => void }) {
+  const [measure, setMeasure] = useState('Whole cases')
+  const options = explainable(current.report).filter((m) =>
+    rows.every(({ run }) =>
+      explainable(run.report).some((e) => e.name === m.name && e.unit === m.unit),
+    ),
+  )
+  const metric = options.find((m) => m.name === measure) ?? options[0]
+  const items = rows.map(({ run, caption }) => ({
+    run,
+    caption,
+    m: explainable(run.report).find((e) => e.name === metric.name)!,
+  }))
+  const max =
+    metric.unit === '%' || metric.unit === 'ratio'
+      ? 1
+      : Math.max(0, ...items.map((t) => (t.m.d ? t.m.n / t.m.d : 0)))
+  return (
+    <div class="stack trend-block">
+      <div class="spread">
+        <h2 class="inline">
+          <ChartBar />
+          Comparable runs
+        </h2>
+        <Select
+          label="Measure"
+          value={metric.name}
+          options={options.map((m) => m.name)}
+          onValue={setMeasure}
+        />
+      </div>
+      <p class="small">
+        {metric.description} Bars start at zero and end at{' '}
+        {metric.unit === '%' || metric.unit === 'ratio' ? '100%' : 'the highest value shown'}.
+        Select a run to see its cases.
+      </p>
+      <div class="trend" role="group" aria-label="Comparable runs in order">
+        {items.map(({ run, m, caption }) => (
+          <button
+            key={run.id}
+            class="trend-line"
+            aria-pressed={run === current}
+            onClick={() => open(run)}
+          >
+            <span class="trend-label">
+              <strong>{name(run.report)}</strong>
+              {caption.startsWith('#') && <small>{caption}</small>}
+            </span>
+            <span class="track" aria-hidden="true">
+              <span style={{ width: (max && m.d ? (100 * m.n) / m.d / max : 0) + '%' }} />
+            </span>
+            <span class="trend-score">
+              <strong>{value(m)}</strong>
+              {m.unit === '%' && (
+                <small>
+                  {m.n} / {m.d}
+                </small>
+              )}
+            </span>
+            <span class={run.report.totals.critical ? 'risk trend-flag' : 'trend-flag muted'}>
+              {run.report.totals.critical > 0 && <CircleAlert size={14} />}
+              {run.report.totals.critical} critical
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 export function Dashboard() {
   const { runs } = useSession()
+  const [samples] = useState(examples)
+  const [example, setExample] = useState(!runs.length)
   const [imported, setImported] = useState<Run | null>(null),
     [message, notify] = useState('')
   const [id, select] = useState(''),
-    [against, setBase] = useState('')
-  const current = imported || runs.find((x) => x.id === id) || runs[0]
-  const previous = runs.filter((r) => {
-    if (current === r || current.imported) return false
-    try {
-      compare(r.report, current.report)
-      return true
-    } catch {
-      return false
-    }
-  })
-  const base = previous.find((r) => r.id === against)
-  function open(run: Run) {
-    select(run.id)
+    [againstId, setBase] = useState<string | null>(null),
+    [filter, setFilter] = useState('')
+  const source = example ? samples : runs
+  const labs = [...new Set(source.map((r) => r.report.lab))].sort((a, b) => a - b)
+  const visible = source.filter((r) => !filter || r.report.lab === Number(filter))
+  const current =
+    imported || visible.find((x) => x.id === id) || (example && !filter ? samples[1] : visible[0])
+  function caption(r: Run) {
+    if (r.imported) return 'External report'
+    return example ? r.report.origin : '#' + (runs.length - runs.indexOf(r)) + ' · ' + time(r.time)
+  }
+  const peers =
+    current && !current.imported ? visible.filter((r) => compatible(r.report, current.report)) : []
+  const rows = (example ? peers : [...peers].reverse()).map((run) => ({
+    run,
+    caption: caption(run),
+  }))
+  const previous = rows.filter((t) => t.run !== current)
+  const position = rows.findIndex((t) => t.run === current)
+  const preferred = rows.slice(0, position).reverse()
+  const auto =
+    preferred.find((t) => t.run.report.candidate === current?.report.settings.baseline) ??
+    preferred[0]
+  const base = againstId === null ? auto?.run : previous.find((t) => t.run.id === againstId)?.run
+  function open(run?: Run) {
+    select(run?.id ?? '')
     setImported(null)
-    setBase('')
+    setBase(null)
     notify('')
+  }
+  function switchTo(next: boolean) {
+    setExample(next)
+    setFilter('')
+    open()
   }
   async function load(file: File) {
     try {
       if (file.size > 2000000) throw Error()
-      setImported(readRun(await file.text()))
+      const run = readRun(await file.text())
       notify('')
-      setBase('')
+      setBase(null)
+      setImported(run)
     } catch {
       notify(
         'Cannot open that report. Choose a valid lab JSON export under 2 MB with matching totals.',
       )
     }
   }
+  const view = current?.report
   return (
-    <div class="stack">
+    <div class="stack board">
       <div class="spread">
         <div>
-          <div class="eyebrow">Run history</div>
+          <div class="eyebrow">Evaluation history</div>
           <h1>
             Dashboard<span>.</span>
           </h1>
@@ -60,83 +172,173 @@ export function Dashboard() {
             type="file"
             accept=".json"
             onChange={(e) => {
-              const file = e.currentTarget.files?.[0]
+              const f = e.currentTarget.files?.[0]
               e.currentTarget.value = ''
-              if (file) void load(file)
+              if (f) void load(f)
             }}
           />
         </label>
       </div>
-      <p class="muted">
-        The last 50 saved runs stay in this browser. Open an exported report to inspect a copy
-        without changing your history.
-      </p>
       {message && <Notice tone="bad">{message}</Notice>}
-      {!current ? (
+      {imported ? (
+        <Notice>
+          External report · read-only. Totals reconciled from its checks. The observations, custom
+          metrics and judgements are unverified.{' '}
+          <button class="link" onClick={() => setImported(null)}>
+            Close report
+          </button>
+        </Notice>
+      ) : (
+        <>
+          <div class="spread">
+            <div class="filters">
+              <button aria-pressed={!example} onClick={() => switchTo(false)}>
+                My runs ({runs.length})
+              </button>
+              <button aria-pressed={example} onClick={() => switchTo(true)}>
+                Worked examples
+              </button>
+            </div>
+
+            {example ? (
+              <p class="small">
+                Examples stay separate from your history.{' '}
+                {!runs.length && (
+                  <a class="link" href="#/eval-1">
+                    Start with a pair of prompts <ArrowRight size={15} />
+                  </a>
+                )}
+              </p>
+            ) : (
+              <p class="small">The last 50 runs stay in this browser when storage is available.</p>
+            )}
+          </div>
+          {visible.length > 0 && (
+            <section class="panel stack">
+              <div class="dashboard-select">
+                {labs.length > 1 && (
+                  <Select
+                    label="Exercise"
+                    value={filter}
+                    options={[
+                      ['', 'All exercises'],
+                      ...labs.map((n) => [String(n), label(n)] as const),
+                    ]}
+                    onValue={(v) => {
+                      setFilter(v)
+                      open()
+                    }}
+                  />
+                )}
+                <Select
+                  label={example ? 'Worked example' : 'Saved run'}
+                  value={current?.id ?? ''}
+                  options={visible.map((r) => [r.id, name(r.report) + ' · ' + caption(r)] as const)}
+                  onValue={(chosen) => open(visible.find((r) => r.id === chosen))}
+                />
+              </div>
+              {current && view && (
+                <>
+                  <div class="spread">
+                    <b>{view.dataset}</b>
+                    <span class="small">
+                      {view.model || view.origin} · {view.method}
+                    </span>
+                  </div>
+                  {rows.length > 1 ? (
+                    <Trend rows={rows} current={current} open={open} />
+                  ) : (
+                    <p class="muted">
+                      This is the only run with this evidence and scoring method. Repeat the
+                      exercise with a change to compare results.
+                    </p>
+                  )}
+                  {previous.length > 0 && (
+                    <details open={!!base} class="compare-block">
+                      <summary>
+                        {base ? 'Change since ' + name(base.report) : 'Compare two runs'}
+                        <ChevronDown />
+                      </summary>
+                      <div class="stack">
+                        <Select
+                          label="Comparison baseline"
+                          options={[
+                            ['', 'No comparison'],
+                            ...previous.map(
+                              (t) => [t.run.id, name(t.run.report) + ' · ' + t.caption] as const,
+                            ),
+                          ]}
+                          value={base?.id ?? ''}
+                          onValue={setBase}
+                        />
+                        {base && <Comparison before={base.report} after={view} />}
+                        <small>
+                          Same cases, reference, evaluator and output source. Changing the baseline
+                          here leaves the original verdict intact.
+                        </small>
+                      </div>
+                    </details>
+                  )}
+                </>
+              )}
+              {!example && (
+                <details>
+                  <summary>
+                    <History />
+                    Browse saved runs · {visible.length}
+                    <ChevronDown />
+                  </summary>
+                  <div class="runs" aria-label="Select a run">
+                    {visible.map((run) => (
+                      <button onClick={() => open(run)} aria-pressed={current === run} key={run.id}>
+                        <span class="mono">{label(run.report.lab)}</span>
+                        <strong>{name(run.report)}</strong>
+                        <span>{caption(run)}</span>
+                        <b>{percent(run.report.totals.passed, run.report.totals.total)} cases</b>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </section>
+          )}
+        </>
+      )}
+      {!current || !view ? (
         <section class="panel stack">
           <h2>Start with a pair of prompts</h2>
-          <p>
-            Compare 15 tickets to see each new failure, the checks behind it and the original
-            decision.
-          </p>
+          <p>Run an exercise or choose Worked examples to explore the evidence.</p>
           <a class="primary self" href="#/eval-1">
             Start the first lab
             <ArrowRight />
           </a>
         </section>
       ) : (
-        <>
-          {runs.length > 0 && (
-            <div class="runs" aria-label="Select a run">
-              {runs.map((run, i) => (
-                <button onClick={() => open(run)} aria-pressed={current === run} key={run.id}>
-                  <span class="mono">
-                    #{runs.length - i} · EVAL-{run.report.lab}
-                  </span>
-                  <strong>{run.report.candidate}</strong>
-                  <span>{time(run.time)}</span>
-                  <b>{percent(run.report.totals.passed, run.report.totals.total)} cases</b>
-                </button>
-              ))}
+        <section class="panel stack">
+          <div class="spread">
+            <b>
+              {label(view.lab)} · {current.imported ? time(current.time) : caption(current)}
+            </b>
+            {!imported && (
+              <a class="link" href={view.lab === 9 ? '#/sandbox' : '#/eval-' + view.lab}>
+                Open exercise <ArrowRight size={16} />
+              </a>
+            )}
+          </div>
+          {view.settings.review !== undefined && (
+            <div class="source">
+              <strong>Review · {String(view.settings.review)}</strong>
+              {view.settings.decision && <p>Learner decision · {view.settings.decision}</p>}
             </div>
           )}
-          {imported && (
-            <Notice>
-              External report · read-only. Totals reconciled from its checks. The observations and
-              judgements are unverified.{' '}
-              <button class="link" onClick={() => setImported(null)}>
-                Close report
-              </button>
-            </Notice>
-          )}
-          {previous.length > 0 && (
-            <Select
-              label="Compare with a compatible saved run"
-              options={[['', 'No comparison'], ...previous.map((r) => [r.id, label(r)] as const)]}
-              value={against}
-              onValue={setBase}
-            />
-          )}
-          {base && (
-            <section class="panel stack">
-              <h2>Change since {base.report.candidate}</h2>
-              <Comparison before={base.report} after={current.report} />
-              <small>This comparison does not change the original verdict.</small>
-            </section>
-          )}
-          <section class="panel stack">
-            <Evidence
-              key={current.id + against}
-              report={current.report}
-              prior={base?.report}
-              run={current}
-            />
-          </section>
-          <button class="text-button self" onClick={() => exportRun(current)}>
-            <Download />
-            Save a copy of this report
-          </button>
-        </>
+          <Evidence
+            key={current.id + (base?.id ?? '') + (imported ? 'external' : '')}
+            report={view}
+            prior={base?.report}
+            run={current}
+            categories
+          />
+        </section>
       )}
     </div>
   )

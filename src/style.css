@@ -1681,3 +1681,153 @@ details .facts {
     gap: 0.35rem;
   }
 }
+.trend {
+  display: grid;
+  max-height: 23rem;
+  overflow: auto;
+  padding: 4px;
+  gap: 0.3rem;
+}
+.trend-line {
+  display: grid;
+  align-items: center;
+  padding: 0.72rem 1rem;
+  grid-template-columns: minmax(8.5rem, 1fr) minmax(5rem, 2.2fr) 5.5rem 5.5rem;
+  gap: 1rem;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.trend-line[aria-pressed='true'] {
+  background: var(--peach);
+  border-color: #c9390b;
+}
+.trend-line:hover {
+  border-color: var(--ink);
+}
+.trend-score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.trend-line small {
+  display: block;
+  font-size: 0.77rem;
+}
+.trend-flag {
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.3rem;
+}
+.trend-flag.risk {
+  font-weight: 660;
+}
+.track {
+  height: 1.05rem;
+  border-radius: 4px;
+  background: #e7e8e2;
+  overflow: hidden;
+}
+.track > span {
+  display: block;
+  height: 100%;
+  background: #636860;
+  border-radius: 4px;
+}
+.trend-line[aria-pressed='true'] .track > span {
+  background: #d9420b;
+}
+.failure-groups {
+  gap: 0.65rem;
+  padding-block: 0.7rem;
+}
+.failure-groups .filters {
+  flex-wrap: wrap;
+}
+.failure-groups .filters button {
+  white-space: normal;
+}
+@media (max-width: 760px), (min-width: 881px) and (max-width: 1090px) {
+  .trend-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 0.5rem;
+    padding: 0.8rem;
+  }
+  .trend-label {
+    grid-row: 1;
+  }
+  .track {
+    grid-column: 1/-1;
+    grid-row: 2;
+    height: 0.7rem;
+  }
+  .trend-score {
+    grid-row: 1;
+  }
+  .trend-flag {
+    grid-column: 1/-1;
+    grid-row: 3;
+    justify-content: start;
+  }
+}
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+  .track > span {
+    border: 4px solid LinkText;
+  }
+}
+.dashboard-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.dashboard-select .field:first-child {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.dashboard-select .field:last-child {
+  flex: 2 1 12rem;
+  min-width: 0;
+}
+.board .spread .link {
+  display: inline-flex;
+  vertical-align: middle;
+  min-height: 36px;
+  font-size: inherit;
+}
+.board > .panel:first-of-type,
+.trend-block {
+  gap: 0.8rem;
+}
+@media (max-width: 580px) {
+  .board {
+    gap: 0.8rem;
+  }
+  .dashboard-select {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: 1fr;
+  }
+  .board .spread .link {
+    min-height: 28px;
+  }
+  .board .spread {
+    gap: 0.3rem;
+  }
+  .board select {
+    min-width: 0;
+  }
+  .trend-block .field {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    font-size: 0.85rem;
+  }
+  .trend-block .field select {
+    min-width: 0;
+  }
+}
