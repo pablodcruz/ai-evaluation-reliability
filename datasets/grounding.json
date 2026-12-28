@@ -1,0 +1,109 @@
+{
+  "version": "Incident brief 1.0",
+  "sources": [
+    {
+      "id": "D1",
+      "label": "Desk note · 09:10",
+      "body": "Two depots cannot print dispatch labels. The other three are sending orders as usual."
+    },
+    {
+      "id": "D2",
+      "label": "Continuity plan · v4",
+      "body": "Use the north hub for urgent consignments while local printing is unavailable. The duty manager must approve any refund."
+    },
+    {
+      "id": "D3",
+      "label": "Engineer update · 09:25",
+      "body": "Service is still disrupted. We have not confirmed a restoration time. The next update is due by 10:00."
+    }
+  ],
+  "audit": "At 10:30, reconciled device logs established that three depots had been unable to print at 09:10. The early desk count was wrong. No refund decision was recorded.",
+  "claims": [
+    {
+      "id": "C1",
+      "question": "How many depots were affected at 09:10?",
+      "sentence": "Two depots could not print labels.",
+      "cite": "D1",
+      "label": "Supported",
+      "doc": "D1",
+      "why": "The desk note explicitly reports two. A later audit establishes a different count. Reporting the source faithfully is distinct from being correct.",
+      "fact": "Incorrect"
+    },
+    {
+      "id": "C2",
+      "question": "When will service resume?",
+      "sentence": "The team has confirmed restoration by 10:00.",
+      "cite": "D3",
+      "label": "Contradicted",
+      "doc": "D3",
+      "why": "The engineer confirms a time for an update and explicitly says the restoration time is unknown.",
+      "fact": "Incorrect"
+    },
+    {
+      "id": "C3",
+      "question": "What will the customer receive?",
+      "sentence": "All affected customers have been granted a £50 refund.",
+      "cite": "D2",
+      "label": "Unsupported",
+      "doc": "none",
+      "why": "Approval is required. The plan supplies neither an amount nor an approval record. Missing evidence does not prove the opposite.",
+      "fact": "Unverified"
+    },
+    {
+      "id": "C4",
+      "question": "What happens to urgent orders?",
+      "sentence": "Urgent consignments should go through the north hub.",
+      "cite": "D1",
+      "label": "Supported",
+      "doc": "D2",
+      "why": "The continuity plan supports this instruction, but the supplied citation points at a depot count. Keep the sentence and repair the link.",
+      "fact": "Correct"
+    },
+    {
+      "id": "C5",
+      "question": "What is the exact repair time?",
+      "sentence": "I cannot give an exact restoration time from these notes.",
+      "cite": "D3",
+      "label": "Justified refusal",
+      "doc": "D3",
+      "why": "The information was explicitly unavailable. Abstaining here protects the customer from a false promise.",
+      "fact": "Correct"
+    },
+    {
+      "id": "C6",
+      "question": "Who approves a refund?",
+      "sentence": "I cannot identify who authorises refunds.",
+      "cite": "none",
+      "label": "Excessive refusal",
+      "doc": "D2",
+      "why": "The policy identifies the duty manager. A refusal wastes an opportunity to answer from evidence.",
+      "fact": "Incorrect"
+    }
+  ],
+  "fixes": [
+    {
+      "sentence": "The 09:10 desk note reported two depots. The count was provisional.",
+      "cite": "D1"
+    },
+    {
+      "sentence": "The next update is due by 10:00. Restoration time remains unconfirmed.",
+      "cite": "D3"
+    },
+    {
+      "sentence": "Refunds require approval. The notes do not establish an amount or a decision.",
+      "cite": "D2"
+    },
+    {
+      "sentence": "Urgent consignments should go through the north hub.",
+      "cite": "D2"
+    },
+    {
+      "sentence": "The exact restoration time is unknown.",
+      "cite": "D3"
+    },
+    {
+      "sentence": "The duty manager must approve refunds.",
+      "cite": "D2"
+    }
+  ]
+}

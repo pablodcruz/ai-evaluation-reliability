@@ -1501,3 +1501,26 @@ body:has(dialog[open]) {
     outline: 3px solid Highlight;
   }
 }
+.passage {
+  display: block;
+  font-weight: 425;
+  margin-top: 0.24rem;
+  color: #4b4d46;
+}
+.group {
+  padding-block: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+.claim-tabs button {
+  flex: 1;
+  padding: 0.55rem 0.8rem;
+}
+@media (max-width: 610px) {
+  .claim-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .claim-tabs button {
+    width: 100%;
+  }
+}
