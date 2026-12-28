@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-3 · Retrieval and answer evaluation
+
+- Added a six-document lexical search laboratory with passage and document chunking, ranked results, refusal rules, citation checks and a deliberately incomplete answer key.
+- Local verification passed 19 unit checks and seven Chromium flows. EVAL-2 passed cross-browser CI at bb301a1.
+
 ## EVAL-2 · Grounding and factual accuracy
 
 - Added six claim assessments, source selection, an independent later record and a second pass over revised answers.

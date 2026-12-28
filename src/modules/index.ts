@@ -1,3 +1,5 @@
+import { Retrieval } from './Retrieval'
+import { Files } from 'lucide-preact'
 import { Grounding } from './Grounding'
 import { FileCheck2, GitCompareArrows } from 'lucide-preact'
 import { Prompt } from './Prompt'
@@ -18,5 +20,14 @@ export const modules = [
     time: 8,
     icon: FileCheck2,
     component: Grounding,
+  },
+  {
+    name: 'RAG evaluation',
+    title: 'RAG evaluation',
+    summary:
+      'Search a policy library, change the retrieval settings and trace a mistake to its source.',
+    time: 10,
+    icon: Files,
+    component: Retrieval,
   },
 ]

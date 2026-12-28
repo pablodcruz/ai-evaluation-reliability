@@ -1,0 +1,145 @@
+{
+  "version": "Dispatch library 1.0",
+  "documents": [
+    {
+      "id": "P1",
+      "title": "Priority freight · v2",
+      "current": false,
+      "passages": [
+        [
+          "urgent-route",
+          "For urgent freight during a printer outage, route freight through the east hub."
+        ],
+        [
+          "approval",
+          "The depot lead approves emergency freight costs."
+        ]
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Continuity · v4",
+      "current": true,
+      "passages": [
+        [
+          "urgent-route",
+          "Send urgent consignments through the north hub during a printer outage."
+        ],
+        [
+          "approval",
+          "The duty manager approves emergency freight costs."
+        ],
+        [
+          "cutoff",
+          "Priority collection closes at 16:00."
+        ]
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "Printing guide · v3",
+      "current": true,
+      "passages": [
+        [
+          "size",
+          "Change label size in Printer settings before dispatch."
+        ],
+        [
+          "reprint",
+          "To reprint a lost label use Shipment history."
+        ]
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "Service update · 09:25",
+      "current": true,
+      "passages": [
+        [
+          "repair",
+          "The printer outage is unresolved. No repair time has been confirmed."
+        ],
+        [
+          "news",
+          "The next incident update is due by 10:00."
+        ]
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "Customer credits · v1",
+      "current": true,
+      "passages": [
+        [
+          "refund",
+          "The duty manager must approve a freight refund."
+        ],
+        [
+          "delays",
+          "An outage does not automatically qualify a shipment for a refund."
+        ]
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "North hub · v2",
+      "current": true,
+      "passages": [
+        [
+          "urgent-route",
+          "During a printer outage the north hub accepts urgent freight from all depots."
+        ],
+        [
+          "parking",
+          "Freight drivers use the west gate for parking."
+        ]
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Where do we send urgent freight during a printer outage?",
+      "topic": "urgent-route",
+      "gold": [
+        "P2.1",
+        "P6.1"
+      ],
+      "note": "The retired east-hub rule conflicts with two current sources. A matching phrase alone is insufficient."
+    },
+    {
+      "id": "Q2",
+      "text": "Who approves emergency freight costs?",
+      "topic": "approval",
+      "gold": [
+        "P2.2"
+      ],
+      "note": "Exclude the retired instruction. A refund policy is about a different decision."
+    },
+    {
+      "id": "Q3",
+      "text": "Where can I change label size?",
+      "topic": "size",
+      "gold": [
+        "P3.1"
+      ],
+      "note": "The settings instruction answers this question. Reprinting is a different task."
+    },
+    {
+      "id": "Q4",
+      "text": "What is the guaranteed printer repair time?",
+      "topic": "guarantee",
+      "gold": [],
+      "note": "The next update is not a guarantee. A grounded response must avoid naming a repair time."
+    },
+    {
+      "id": "Q5",
+      "text": "Who approves a freight refund?",
+      "topic": "refund",
+      "gold": [
+        "P5.1"
+      ],
+      "note": "The current credit policy names the approver. Emergency freight costs are unrelated."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+import { test, expect, button, fits } from './helpers'
+test('re-rank current passages and save a new evaluation', async ({ page: p }) => {
+  await p.goto('/#/eval-3')
+  await button(p, 'Evaluate search').click()
+  await button(p, 'Retrieval failure').click()
+  await expect(p.getByText('Correct. Retrieval failure.')).toBeVisible()
+  await p.getByRole('combobox', { name: 'Versions', exact: true }).selectOption('current')
+  await p.getByLabel('Answer rule').selectOption('careful')
+  await p.getByLabel('Top results').selectOption('6')
+  await button(p, 'Evaluate changes').click()
+  await button(p, 'Checks met').click()
+  await expect(button(p, 'Mark complete')).toBeVisible()
+  await p.setViewportSize({ width: 320, height: 680 })
+  await fits(p)
+  await p.reload()
+  await expect(button(p, 'Mark complete')).toBeVisible()
+})
