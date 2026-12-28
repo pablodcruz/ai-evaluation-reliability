@@ -45,6 +45,10 @@ Automated accessibility scans use axe-core with WCAG A and AA tags through 2.2 o
 
 The [first decision on mobile](images/mobile.png) and [critical case inspector](images/mobile-inspect.png) are real Chromium captures at 390 × 844 CSS pixels. The screenshots in the README come from the production build. The print review was checked in Chromium with all five simulated builds on A4. A short opt-in rationale added a third page. Paper size, browser headers and note length can affect pagination.
 
+### Dark document viewers
+
+The lab has a single light palette. A viewer may paint the document black or change the default colours of form controls and dialogs. The [accessibility test](../tests/browser/accessibility.spec.ts) simulates a black page with a dark system preference, then checks the exercise, dashboard and case inspector. The [offline test](../tests/browser/distribution.spec.ts) also sets a white inherited text colour. Both should leave the lab readable. System forced colours remain a separate manual check.
+
 ## Still needs people
 
 1. Use a physical phone in portrait and landscape. Zoom and use the software keyboard to edit a case. Confirm the focused field and close control are reachable.

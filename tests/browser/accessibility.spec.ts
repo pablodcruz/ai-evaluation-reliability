@@ -34,6 +34,29 @@ for (const route of routes) {
     }
   })
 }
+test('a dark host cannot obscure the lab, dashboard or case inspector', async ({ page: p }) => {
+  await p.emulateMedia({ colorScheme: 'dark' })
+  await p.goto('/')
+  // A file viewer can style the surrounding document independently of the OS preference.
+  await p.addStyleTag({
+    content: 'html, body { background: black !important; color-scheme: dark !important }',
+  })
+  await expect(p.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+  await expect(p.locator('#app')).toHaveCSS('background-color', 'rgb(249, 249, 246)')
+  await expect(p.locator('main h1')).toContainText('Prompt regression')
+  await accessible(p)
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(p.locator('main h1')).toContainText('Dashboard')
+  await accessible(p)
+  await button(p, 'Escalation · 1/15').click()
+  await button(p, /S11/).click()
+  const dialog = p.getByRole('dialog')
+  await expect(dialog).toContainText('Escalation')
+  await expect(dialog).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await accessible(p)
+  await fits(p)
+})
 test('skip link, module chooser, focus return and local reset', async ({ page: p }) => {
   await p.setViewportSize({ width: 375, height: 812 })
   await p.goto('/')

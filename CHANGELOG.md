@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10i · Contrast in dark document viewers
+
+- Give the app and its dialogs their own light backgrounds. Pair text and native controls with the same light palette even when a document viewer replaces the page background.
+- Reproduce a black background with a dark system preference in the browser tests. Check the opening exercise, the mobile dashboard, the S11 inspector and the offline HTML file. Keep forced colours available.
+- Both regression checks failed on the previous build. Local verification of the fix passed 70 Vitest checks, eight Python checks and 35 Chromium journeys. No dataset, scoring or progress format changed.
+
 ## EVAL-10h · Documentation, trainer materials and continuity
 
 - Replace design proposals with the working product guide, local instructions, actual captures, metric definitions, glossary, extension and integration plans.

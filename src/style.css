@@ -22,9 +22,18 @@
     100%/1.55 'DM Sans',
     Arial,
     sans-serif;
+  font-synthesis: none;
+}
+/* A document viewer can replace the page canvas and native control colours. */
+:root,
+#app {
+  color-scheme: only light;
   color: var(--ink);
   background: var(--paper);
-  font-synthesis: none;
+}
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 * {
   box-sizing: border-box;
@@ -871,6 +880,7 @@ dialog {
   width: min(640px, 95vw);
   max-width: 95vw;
   color: var(--ink);
+  background: white;
   box-shadow: 0 18px 70px #0002;
 }
 dialog::backdrop {

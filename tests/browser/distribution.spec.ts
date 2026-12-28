@@ -51,6 +51,14 @@ localFileTest(
       await context.setOffline(true)
       await p.goto(pathToFileURL('dist/AI-Evaluation-Lab.html').href)
     }
+    await p.emulateMedia({ colorScheme: 'dark' })
+    await p.evaluate(() => {
+      document.body.style.background = 'black'
+      document.body.style.colorScheme = 'dark'
+      document.body.style.color = 'white'
+    })
+    await expect(p.locator('#app')).toHaveCSS('background-color', 'rgb(249, 249, 246)')
+    await expect(p.locator('main h1')).toHaveCSS('color', 'rgb(27, 28, 25)')
     await button(p, /more evidence/).click()
     await expect(button(p, /S11/)).toBeVisible()
     await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
