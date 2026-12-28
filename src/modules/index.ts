@@ -1,3 +1,5 @@
+import { Judge } from './Judge'
+import { Scale } from 'lucide-preact'
 import { Rubric } from './Rubric'
 import { ListChecks } from 'lucide-preact'
 import { Retrieval } from './Retrieval'
@@ -40,5 +42,14 @@ export const modules = [
     time: 10,
     icon: ListChecks,
     component: Rubric,
+  },
+  {
+    name: 'Human & AI judges',
+    title: 'Judging the judge',
+    summary:
+      'Score four pairs of replies. Find out whether a model judge agrees with you and stays consistent.',
+    time: 8,
+    icon: Scale,
+    component: Judge,
   },
 ]

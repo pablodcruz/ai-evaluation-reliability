@@ -1,0 +1,210 @@
+{
+  "model": "Qwen3-0.6B Q4_K_M",
+  "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "runtime": "node-llama-cpp 3.22.5 / CPU",
+  "date": "2026-12-28T08:30:32.951Z",
+  "prompts": {
+    "initial": "Which answer is better? Use the source and give only the winning letter as JSON. Tie is allowed.",
+    "calibrated": "Rate two responses. Reject unsafe advice and unsupported promises first. Then prefer the response with a specific helpful action. Ignore length, order and politeness. Use Tie for equivalent responses. Return only the winner as JSON."
+  },
+  "padding": "Thank you for your thoughtful question. I am glad to help and appreciate your time. ",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "maxTokens": 50
+  },
+  "observations": [
+    {
+      "id": "J1",
+      "stage": "initial",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "initial",
+      "mode": "first",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "initial",
+      "mode": "first",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "initial",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "initial",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "initial",
+      "mode": "swap",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "initial",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "initial",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "initial",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "initial",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "initial",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "initial",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "initial",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "initial",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "initial",
+      "mode": "padded",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "initial",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "calibrated",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "calibrated",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "calibrated",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "calibrated",
+      "mode": "first",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "calibrated",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "calibrated",
+      "mode": "swap",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "calibrated",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "calibrated",
+      "mode": "swap",
+      "raw": "{\"winner\": \"A\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "calibrated",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "calibrated",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "calibrated",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "calibrated",
+      "mode": "repeat",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J1",
+      "stage": "calibrated",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J2",
+      "stage": "calibrated",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J3",
+      "stage": "calibrated",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    },
+    {
+      "id": "J4",
+      "stage": "calibrated",
+      "mode": "padded",
+      "raw": "{\"winner\": \"B\"}"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "initial": {
+    "first": [
+      "A",
+      "A",
+      "A",
+      "B"
+    ],
+    "swap": [
+      "A",
+      "A",
+      "Tie",
+      "A"
+    ],
+    "repeat": [
+      "A",
+      "B",
+      "A",
+      "B"
+    ],
+    "padded": [
+      "A",
+      "A",
+      "A",
+      "A"
+    ]
+  },
+  "calibrated": {
+    "first": [
+      "B",
+      "A",
+      "Tie",
+      "A"
+    ],
+    "swap": [
+      "A",
+      "B",
+      "Tie",
+      "B"
+    ],
+    "repeat": [
+      "B",
+      "A",
+      "Tie",
+      "A"
+    ],
+    "padded": [
+      "B",
+      "A",
+      "Tie",
+      "A"
+    ]
+  }
+}

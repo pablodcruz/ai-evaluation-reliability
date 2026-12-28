@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-5 · Judge calibration and disagreement
+
+- Added blind pairwise scoring, order reversal, repeated judgements, longer answers and human escalation.
+- Separated a simulated judge from 32 real offline model judgements with raw responses and a recapture script.
+
 ## EVAL-4 · Dataset and rubric builder
 
 - Added selectable development samples, binary and graded anchors, editable weights, explicit permission vetoes, versioned rubric runs and a held-out practice set.
