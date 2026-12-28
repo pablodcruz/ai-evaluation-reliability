@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-4 · Dataset and rubric builder
+
+- Added selectable development samples, binary and graded anchors, editable weights, explicit permission vetoes, versioned rubric runs and a held-out practice set.
+- 22 unit and eight local Chromium tests passed. EVAL-3 passed cross-browser CI at 538b1e0.
+
 ## EVAL-3 · Retrieval and answer evaluation
 
 - Added a six-document lexical search laboratory with passage and document chunking, ranked results, refusal rules, citation checks and a deliberately incomplete answer key.

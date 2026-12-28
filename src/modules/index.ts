@@ -1,3 +1,5 @@
+import { Rubric } from './Rubric'
+import { ListChecks } from 'lucide-preact'
 import { Retrieval } from './Retrieval'
 import { Files } from 'lucide-preact'
 import { Grounding } from './Grounding'
@@ -29,5 +31,14 @@ export const modules = [
     time: 10,
     icon: Files,
     component: Retrieval,
+  },
+  {
+    name: 'Datasets & rubrics',
+    title: 'Datasets & rubrics',
+    summary:
+      'Build a test sample and score each reply. Could polished wording hide an unsafe instruction?',
+    time: 10,
+    icon: ListChecks,
+    component: Rubric,
   },
 ]
