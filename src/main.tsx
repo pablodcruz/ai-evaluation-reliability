@@ -25,18 +25,13 @@ import { Dialog, Notice, repo } from './ui/common'
 import { Sculpture } from './ui/Sculpture'
 import './style.css'
 
-const path = () => decodeURIComponentSafe(location.hash.slice(2).split('?')[0]) || 'eval-1'
-function decodeURIComponentSafe(s: string) {
-  try {
-    return decodeURIComponent(s)
-  } catch {
-    return ''
-  }
-}
-const link = (n: number) => '#/eval-' + n
+import { labLink, routeInfo } from './content'
+import { Workshops } from './modules/Workshops'
+const path = () => location.hash
 const two = (n: number) => String(n).padStart(2, '0')
 function MenuList({ current, close }: { current: number; close?: () => void }) {
-  const { completed } = useSession()
+  const { completed, issue } = useSession()
+  const { workshop } = routeInfo(location.hash)
   return (
     <>
       <div class="sidebar-top">
@@ -53,13 +48,13 @@ function MenuList({ current, close }: { current: number; close?: () => void }) {
           <a
             aria-current={current === i + 1 ? 'page' : undefined}
             onClick={close}
-            href={link(i + 1)}
+            href={labLink(i + 1, workshop)}
             key={name}
           >
             <Icon />
             <span>{name}</span>
             {completed.includes(i + 1) ? (
-              <span class="ok inline" aria-label="completed">
+              <span class="ok inline" role="img" aria-label="completed">
                 <Check size={16} />
               </span>
             ) : null}
@@ -67,14 +62,14 @@ function MenuList({ current, close }: { current: number; close?: () => void }) {
         ))}
       </nav>
       <div class="side-end">
-        <a href={repo + 'docs/learning-design.md'} target="_blank" rel="noopener noreferrer">
+        <a href={workshop ? '#/workshops?workshop=' + workshop.id : '#/workshops'} onClick={close}>
           <NotebookText />
           Workshop guide
           <ArrowUpRight size={16} />
         </a>
         <div class="small inline">
           <HardDrive />
-          Progress saved locally
+          {issue ? 'In memory only' : 'Progress saved locally'}
         </div>
       </div>
     </>
@@ -97,10 +92,11 @@ class Guard extends Component<{ children: ComponentChildren }, { failed: boolean
   }
 }
 function App() {
-  const [route, setRoute] = useState(path),
+  const [hash, setRoute] = useState(path),
     [modal, setModal] = useState('')
   const { revision, reset, completed, issue, runs } = useSession()
-  const n = Number(route.match(/^eval-(\d+)$/)?.[1] || 0)
+  const { route, n, workshop, previous, next, at } = routeInfo(hash)
+  const link = (num: number) => labLink(num, workshop)
   const m = modules[n - 1],
     Lab = m?.component
   useEffect(() => {
@@ -117,7 +113,14 @@ function App() {
   }, [])
   useEffect(() => {
     document.title =
-      (m?.title || route[0].toUpperCase() + route.slice(1)) + ' · AI Evaluation & Reliability Lab'
+      (m?.title ||
+        (
+          { dashboard: 'Dashboard', workshops: 'Workshop guide', sandbox: 'Sandbox' } as Record<
+            string,
+            string
+          >
+        )[route] ||
+        'Unknown exercise') + ' · AI Evaluation & Reliability Lab'
   }, [route])
   const close = () => setModal('')
   return (
@@ -183,6 +186,15 @@ function App() {
             <Guard key={route + revision}>
               {m ? (
                 <>
+                  {workshop && (
+                    <div class="session-line">
+                      <a class="inline" href={'#/workshops?workshop=' + workshop.id}>
+                        <NotebookText size={17} /> {workshop.name} · {at + 1} of{' '}
+                        {workshop.steps.length}
+                      </a>
+                      <a href={labLink(n)}>Leave session</a>
+                    </div>
+                  )}
                   <div class="intro">
                     <div class="intro-copy">
                       <div class="eyebrow inline">
@@ -201,26 +213,49 @@ function App() {
                     </div>
                     <Sculpture variant={n} />
                   </div>
+                  {workshop && (
+                    <div class="session-task">
+                      <strong>Group task · {workshop.steps[at].minutes} minutes</strong>
+                      <p>{workshop.steps[at].task}</p>
+                    </div>
+                  )}
                   <div id="activity" tabIndex={-1}>
                     <Lab />
                   </div>
                   <div class="bottom-links">
-                    {n > 1 ? (
-                      <a href={link(n - 1)}>
+                    {previous ? (
+                      <a href={link(previous)}>
                         <ArrowLeft />
-                        {modules[n - 2].name}
+                        {modules[previous - 1].name}
                       </a>
                     ) : (
                       <span />
                     )}
-                    {modules[n] && (
-                      <a href={link(n + 1)}>
-                        Next · {modules[n].name}
+                    {next ? (
+                      <a href={link(next)}>
+                        Next · {modules[next - 1].name}
                         <ArrowRight />
+                      </a>
+                    ) : workshop ? (
+                      <a href={'#/workshops?workshop=' + workshop.id}>
+                        Session debrief <ArrowRight />
+                      </a>
+                    ) : (
+                      <a href="#/dashboard">
+                        Review evidence <ArrowRight />
                       </a>
                     )}
                   </div>
+                  {workshop && !next && (
+                    <section class="panel stack">
+                      <div class="eyebrow">Debrief · {workshop.debrief} min</div>
+                      <h2>{workshop.question}</h2>
+                      <p>Name the case, its consequence and the next test you would run.</p>
+                    </section>
+                  )}
                 </>
+              ) : route === 'workshops' ? (
+                <Workshops plan={workshop} />
               ) : route === 'sandbox' ? (
                 <Sandbox />
               ) : route === 'dashboard' ? (
@@ -246,6 +281,13 @@ function App() {
               <p>
                 How do you know your AI system is working? Make a prediction, inspect the evidence,
                 test a change and explain your decision.
+              </p>
+              <p>
+                Each exercise saves your place in this browser. You can also{' '}
+                <a class="link" href="#/workshops" onClick={close}>
+                  choose a workshop
+                </a>{' '}
+                with a suggested timetable and discussion prompts.
               </p>
               <h3>Where the scores come from</h3>
               <p>

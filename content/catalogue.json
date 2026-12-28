@@ -1,0 +1,167 @@
+{
+  "version": "1.0",
+  "brand": "Training Partner",
+  "title": "AI Evaluation & Reliability Lab",
+  "labs": [
+    {
+      "id": 1,
+      "route": "#/eval-1",
+      "name": "Prompt regression",
+      "title": "Prompt regression",
+      "summary": "Compare two prompts on the same support tickets. Can a higher score hide a new failure?",
+      "time": 5,
+      "objective": "Identify a new failure and apply a critical veto before trusting a higher score.",
+      "level": "Introductory"
+    },
+    {
+      "id": 2,
+      "route": "#/eval-2",
+      "name": "Grounding",
+      "title": "Grounding",
+      "summary": "Check a dispatch update against the original notes. Which claims can you defend?",
+      "time": 8,
+      "objective": "Separate support, citation quality and factual correctness.",
+      "level": "Introductory"
+    },
+    {
+      "id": 3,
+      "route": "#/eval-3",
+      "name": "RAG evaluation",
+      "title": "RAG evaluation",
+      "summary": "Search a policy library, change the retrieval settings and trace a mistake to its source.",
+      "time": 10,
+      "objective": "Distinguish retrieval, answer and evaluation failures.",
+      "level": "Applied"
+    },
+    {
+      "id": 4,
+      "route": "#/eval-4",
+      "name": "Datasets & rubrics",
+      "title": "Datasets & rubrics",
+      "summary": "Build a test sample and score each reply. Could polished wording hide an unsafe instruction?",
+      "time": 10,
+      "objective": "Test a weighted rubric against reference decisions and reserved cases.",
+      "level": "Applied"
+    },
+    {
+      "id": 5,
+      "route": "#/eval-5",
+      "name": "Human & AI judges",
+      "title": "Judging the judge",
+      "summary": "Score four pairs of replies. Find out whether a model judge agrees with you and stays consistent.",
+      "time": 8,
+      "objective": "Measure agreement, probe bias and escalate risky judgements.",
+      "level": "Applied"
+    },
+    {
+      "id": 6,
+      "route": "#/eval-6",
+      "name": "Agents & tools",
+      "title": "Agents & tools",
+      "summary": "Follow a shipment change. Can you trust a correct reply if the agent acted without permission?",
+      "time": 10,
+      "objective": "Reconstruct authorisation and committed actions from a trace.",
+      "level": "Applied"
+    },
+    {
+      "id": 7,
+      "route": "#/eval-7",
+      "name": "Feedback loop",
+      "title": "The feedback loop",
+      "summary": "Turn a queue of support corrections into a regression suite. Which reports would you keep?",
+      "time": 10,
+      "objective": "Promote distinct, reviewed feedback to a versioned regression suite.",
+      "level": "Applied"
+    },
+    {
+      "id": 8,
+      "route": "#/eval-8",
+      "name": "Release readiness",
+      "title": "Release readiness",
+      "summary": "Review a dispatch assistant, defend your release decision and set a stop rule.",
+      "time": 12,
+      "objective": "Use repeat, safety, cost and latency evidence to defend a decision.",
+      "level": "Capstone"
+    }
+  ],
+  "workshops": [
+    {
+      "id": "regression",
+      "name": "Find a hidden regression",
+      "audience": "Mixed teams",
+      "purpose": "Decide whether a proposed prompt change is safe to try.",
+      "steps": [
+        {
+          "lab": 1,
+          "minutes": 10,
+          "task": "Vote before opening the suite. Which single ticket could reverse the decision?"
+        },
+        {
+          "lab": 4,
+          "minutes": 15,
+          "task": "Make a well-written but unsafe answer fail. Keep its grade visible."
+        },
+        {
+          "lab": 7,
+          "minutes": 15,
+          "task": "Hold back F6, then approve it. Explain why the verdict changed."
+        }
+      ],
+      "debrief": 5,
+      "question": "Which new test would prevent this mistake from coming back?",
+      "time": 45
+    },
+    {
+      "id": "evidence",
+      "name": "Trust the evidence",
+      "audience": "Analysts and QA teams",
+      "purpose": "Locate the source of an unsupported answer and challenge the evaluator.",
+      "steps": [
+        {
+          "lab": 2,
+          "minutes": 15,
+          "task": "Classify each claim independently before sharing votes. Compare C1 and C4."
+        },
+        {
+          "lab": 3,
+          "minutes": 20,
+          "task": "Try current sources, then shorten the query. Find a case where more evidence hurts precision."
+        },
+        {
+          "lab": 5,
+          "minutes": 15,
+          "task": "Score independently. Restore answer identities after the swap before counting disagreements."
+        }
+      ],
+      "debrief": 10,
+      "question": "Which disagreement needs a human decision, and what evidence should they read?",
+      "time": 60
+    },
+    {
+      "id": "release",
+      "name": "Run a release review",
+      "audience": "Engineers and product owners",
+      "purpose": "Build a release recommendation with measurable gates and a safety plan.",
+      "steps": [
+        {
+          "lab": 1,
+          "minutes": 10,
+          "task": "Name a veto and the denominator for the whole-case score."
+        },
+        {
+          "lab": 6,
+          "minutes": 15,
+          "task": "Inspect the ledger after a lost confirmation. What makes a retry safe?"
+        },
+        {
+          "lab": 8,
+          "minutes": 25,
+          "task": "Compare Swift with a revised build. Cite two measures and an attempt. Download the decision record."
+        }
+      ],
+      "debrief": 10,
+      "question": "What new evidence would make you reverse your recommendation?",
+      "time": 60
+    }
+  ]
+}

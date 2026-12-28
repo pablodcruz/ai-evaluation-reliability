@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10b · Workshop routes and accessibility review
+
+- Added three timed sessions with reusable deep links, facilitator notes, downloadable agendas and a machine-readable catalogue.
+- Improved reflow for enlarged text and verified each entry screen, keyboard focus, mobile navigation and corrupt progress recovery.
+
 ## EVAL-10a · Reproducibility and evaluator reliability
 
 - Recalculate imported reports with allow-listed scoring functions and compare the full result. Refuse incompatible versions or altered evidence.

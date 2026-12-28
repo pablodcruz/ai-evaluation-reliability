@@ -1,0 +1,30 @@
+import { test, expect, button, accessible, fits } from './helpers'
+import { readFile } from 'node:fs/promises'
+test('choose and follow a workshop route including its local agenda', async ({ page: p }) => {
+  await p.goto('/')
+  const link = (name: string | RegExp) => p.getByRole('link', { name })
+  await link('Workshop guide').click()
+  await link('Run a release review').click()
+  const waiting = p.waitForEvent('download')
+  await button(p, 'Download plan').click()
+  expect(await readFile(await (await waiting).path(), 'utf8')).toContain(
+    '#/eval-6?workshop=release',
+  )
+  await p.setViewportSize({ width: 320, height: 740 })
+  await accessible(p)
+  await fits(p)
+  await link('Start session').click()
+  await expect(p).toHaveURL(/eval-1\?workshop=release/)
+  await link(/Next · Agents/).click()
+  await expect(p.getByText(/Group task · 15/)).toBeVisible()
+  await p.reload()
+  await link(/Next · Release/).click()
+  await expect(p.getByText(/Debrief · 10/)).toBeVisible()
+  await link('Leave session').click()
+  await expect(p.getByText(/Debrief · 10/)).toHaveCount(0)
+  await expect(p).toHaveURL(/#\/eval-8$/)
+  await button(p, /08 · Release/).click()
+  await link('Workshop guide').click()
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect(link('Find a hidden regression')).toBeVisible()
+})
