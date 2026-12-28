@@ -1,0 +1,67 @@
+import { test as localFileTest } from '@playwright/test'
+import { expect, test, button } from './helpers'
+import { pathToFileURL } from 'node:url'
+import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+test('subdirectory assets, deep links and the evidence fingerprint', async ({ page: p }) => {
+  const prefix = '/teaching/reliability/'
+  await p.goto(prefix + '#/eval-3')
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('RAG evaluation')
+  await expect(p.locator('.brand img')).toHaveJSProperty('complete', true)
+  const manifest = await (await p.request.get(prefix + 'evidence-manifest.json')).json()
+  const catalogue = await (await p.request.get(prefix + 'catalogue.json')).json()
+  expect(catalogue.labs).toHaveLength(8)
+  for (const [path, digest] of Object.entries(manifest.files))
+    expect(
+      createHash('sha256')
+        .update(await readFile(path))
+        .digest('hex'),
+    ).toBe(digest)
+  expect(createHash('sha256').update(JSON.stringify(manifest.files)).digest('hex')).toBe(
+    manifest.fingerprint,
+  )
+  await button(p, 'Evaluate search').click()
+  await p.getByText('Inspect answer checks').click()
+  const download = p.waitForEvent('download')
+  await button(p, 'Export JSON').click()
+  const run = JSON.parse(await readFile(await (await download).path(), 'utf8')).run
+  expect(run.fingerprint).toBe(manifest.fingerprint)
+  await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await expect(p).toHaveURL(/teaching\/reliability\/#\/dashboard$/)
+})
+localFileTest(
+  'single-file lab works without any network resources',
+  async ({ page: p, context }) => {
+    const requests: string[] = [],
+      errors: string[] = []
+    p.on('pageerror', (e) => errors.push(e.message))
+    p.on('request', (r) => {
+      if (/^https?:/.test(r.url())) requests.push(r.url())
+    })
+    if (process.env.CHROMIUM_PATH) {
+      // Managed system Chromium disallows file URLs. Serve only the one HTML document.
+      const local = 'http://127.0.0.1:4173/AI-Evaluation-Lab.html'
+      await context.route('**/*', (route) =>
+        route.request().url() === local ? route.continue() : route.abort(),
+      )
+      await p.goto(local)
+      expect(requests.splice(0)).toEqual([local])
+      await context.setOffline(true)
+    } else {
+      await context.setOffline(true)
+      await p.goto(pathToFileURL('dist/AI-Evaluation-Lab.html').href)
+    }
+    await button(p, /more evidence/).click()
+    await expect(button(p, /S11/)).toBeVisible()
+    await p.getByRole('link', { name: 'Dashboard', exact: true }).click()
+    await expect(button(p, 'My runs (2)')).toBeVisible()
+    await p.getByRole('link', { name: 'Sandbox', exact: true }).click()
+    await button(p, 'Run evaluation').click()
+    await expect(button(p, /Checks passed/)).toContainText('119 / 120')
+    await button(p, 'Settings').click()
+    await p.getByText('Evidence version and licences').click()
+    await expect(p.getByRole('dialog')).toContainText('SIL OPEN FONT LICENSE')
+    expect(requests).toEqual([])
+    expect(errors).toEqual([])
+  },
+)

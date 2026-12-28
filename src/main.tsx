@@ -1,3 +1,4 @@
+import notices from '../THIRD-PARTY-NOTICES.txt?raw'
 import { render, Component, type ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import {
@@ -320,6 +321,14 @@ function App() {
               <a class="link" href="#/dashboard" onClick={close}>
                 Open dashboard to export evidence
               </a>
+              <details>
+                <summary>
+                  Evidence version and licences <ChevronDown />
+                </summary>
+                <p>SHA-256 fingerprint for the teaching data, catalogue and evaluators</p>
+                <pre>{import.meta.env.LAB_FINGERPRINT}</pre>
+                <pre>{notices}</pre>
+              </details>
               <button class="secondary self" onClick={() => setModal('Reset progress?')}>
                 <RotateCcw />
                 Reset progress

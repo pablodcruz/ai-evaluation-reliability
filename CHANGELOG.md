@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10c · Offline build and evidence manifest
+
+- Package a single-file edition with embedded assets and runtime notices. Verify subdirectory routing, the catalogue and content fingerprints.
+- Record the input fingerprint in exports and report cross-browser check failures in GitHub annotations.
+
 ## EVAL-10b · Workshop routes and accessibility review
 
 - Added three timed sessions with reusable deep links, facilitator notes, downloadable agendas and a machine-readable catalogue.

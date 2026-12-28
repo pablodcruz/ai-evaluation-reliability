@@ -2,7 +2,13 @@ import { replay } from '../core/replay'
 import { z } from 'zod'
 import { assess, specSchema, type Report } from '../core/results'
 
-export type Run = { id: string; time: string; report: Report; imported?: boolean }
+export type Run = {
+  id: string
+  time: string
+  report: Report
+  fingerprint?: string
+  imported?: boolean
+}
 export type Journal = { completed: number[]; runs: Run[]; drafts: Record<string, unknown> }
 export const storageKey = 'training-partner:reliability:v1'
 export const empty = (): Journal => ({ completed: [], runs: [], drafts: {} })
@@ -20,6 +26,10 @@ const runSchema = z
   .strictObject({
     id: z.string().min(1).max(80),
     time: z.iso.datetime(),
+    fingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
     report: storedReport,
     imported: z.boolean().optional(),
   })
@@ -59,6 +69,7 @@ export function makeRun(report: Report): Run {
       globalThis.crypto?.randomUUID?.() ??
       Date.now().toString(36) + Math.random().toString(36).slice(2),
     time: new Date().toISOString(),
+    fingerprint: import.meta.env.LAB_FINGERPRINT,
     report,
   }
 }
