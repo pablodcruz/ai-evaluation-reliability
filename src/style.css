@@ -880,11 +880,36 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 .modal {
-  padding: 1.65rem;
+  --gutter: clamp(16px, 4.7vw, 1.65rem);
+  max-height: 89dvh;
+  gap: 0;
 }
-.modal .spread {
+.modal > .spread {
   flex-wrap: nowrap;
+  flex-shrink: 0;
   justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: min(1rem, 2.8vh) var(--gutter) 0.65rem;
+}
+.dialog-content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: min(1.1rem, 3vh) var(--gutter) var(--gutter);
+}
+.dialog-content:focus-visible {
+  outline-offset: -4px;
+}
+.dialog-content > * {
+  flex-shrink: 0;
+}
+/* On a short landscape screen let a long title scroll away as well. */
+@media (max-height: 30rem) {
+  .modal {
+    max-height: none;
+  }
+  .dialog-content {
+    overflow: visible;
+  }
 }
 .modal .spread .icon {
   flex: none;
@@ -1381,9 +1406,6 @@ body:has(dialog[open]) {
   }
   .topnav a {
     font-size: 0.83rem;
-  }
-  .modal {
-    padding: 1.16rem;
   }
   .modal h2 {
     font-size: 1.32rem;

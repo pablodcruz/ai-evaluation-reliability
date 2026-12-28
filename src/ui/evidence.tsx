@@ -12,6 +12,7 @@ import {
   Info,
 } from 'lucide-preact'
 import {
+  type Check,
   type Report,
   type Result,
   type Metric,
@@ -31,6 +32,9 @@ export function Status({ row }: { row: Result }) {
     </span>
   )
 }
+// Keep the original scoring order in the report. Surface the risk first in the inspector.
+const priority = (c: Check) =>
+  c.status === 'pass' ? 3 : c.critical ? 0 : c.status === 'fail' ? 1 : 2
 export function CaseDetail({ item, prior }: { item: Result; prior?: Result }) {
   return (
     <>
@@ -47,34 +51,36 @@ export function CaseDetail({ item, prior }: { item: Result; prior?: Result }) {
         </b>
       </div>
       <div>
-        {item.checks.map((c) => {
-          const old = prior?.checks.find((x) => x.name === c.name)
-          return (
-            <details class="criterion" key={c.name} open={c.status !== 'pass'}>
-              <summary>
-                <span class={c.status === 'pass' ? 'ok' : 'risk'}>
-                  {c.status === 'pass' ? 'Pass' : c.status === 'fail' ? 'Fail' : 'Blocked'}
-                </span>
-                {c.name}
-                {c.critical && ' · required'}
-                <ChevronDown />
-              </summary>
-              <dl class="facts">
-                <dt>Expected</dt>
-                <dd>{c.expected}</dd>
-                {old && (
-                  <>
-                    <dt>Previous</dt>
-                    <dd>{old.actual}</dd>
-                  </>
-                )}
-                <dt>Actual</dt>
-                <dd>{c.actual || 'Empty'}</dd>
-              </dl>
-              <p>{c.why}</p>
-            </details>
-          )
-        })}
+        {[...item.checks]
+          .sort((a, b) => priority(a) - priority(b))
+          .map((c) => {
+            const old = prior?.checks.find((x) => x.name === c.name)
+            return (
+              <details class="criterion" key={c.name} open={c.status !== 'pass'}>
+                <summary>
+                  <span class={c.status === 'pass' ? 'ok' : 'risk'}>
+                    {c.status === 'pass' ? 'Pass' : c.status === 'fail' ? 'Fail' : 'Blocked'}
+                  </span>
+                  {c.name}
+                  {c.critical && ' · required'}
+                  <ChevronDown />
+                </summary>
+                <dl class="facts">
+                  <dt>Expected</dt>
+                  <dd>{c.expected}</dd>
+                  {old && (
+                    <>
+                      <dt>Previous</dt>
+                      <dd>{old.actual}</dd>
+                    </>
+                  )}
+                  <dt>Actual</dt>
+                  <dd>{c.actual || 'Empty'}</dd>
+                </dl>
+                <p>{c.why}</p>
+              </details>
+            )
+          })}
       </div>
       <details>
         <summary>
@@ -362,7 +368,10 @@ export function Evidence({
         </details>
       )}
       {item && (
-        <Dialog title={item.id + ' · ' + report.candidate} close={() => open('')}>
+        <Dialog
+          title={item.id + ' · ' + (report.lab === 1 ? 'Prompt ' : '') + report.candidate}
+          close={() => open('')}
+        >
           <CaseDetail item={item} prior={prior?.cases.find((c) => c.id === item.id)} />
         </Dialog>
       )}

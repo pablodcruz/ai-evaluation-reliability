@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10g · Make failures visible on small screens
+
+- Put failed critical checks first in the case inspector. Retain the original check order in results and exports.
+- Keep the close control available as tall evidence scrolls, with a short-screen fallback. Check focus, a 320-pixel touch journey and the first visible failure.
+
 ## EVAL-10f · Printable release decision
 
 - Add a print layout with the learner and gate decisions, cited evidence, 14 measures, review points, all 36 attempts and ordered rules.

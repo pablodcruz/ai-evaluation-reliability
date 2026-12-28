@@ -179,7 +179,9 @@ export function Dialog({
             <X />
           </button>
         </div>
-        {children}
+        <div class="dialog-content stack" role="region" aria-labelledby={id} tabIndex={0}>
+          {children}
+        </div>
       </div>
     </dialog>
   )
