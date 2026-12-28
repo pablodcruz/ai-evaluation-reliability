@@ -1644,3 +1644,40 @@ details .facts {
   padding-top: 1.55rem;
   border-top: 1px solid var(--line);
 }
+
+.policy {
+  padding-inline-start: 1.5rem;
+}
+.policy li + li {
+  margin-top: 0.5rem;
+}
+.citation-grid {
+  display: grid;
+  gap: 0 1.1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.build-choice {
+  display: grid;
+  align-items: center;
+  gap: 1.2rem;
+  grid-template-columns: 5.4rem 1fr auto;
+  text-align: left;
+  border-block-start: 1px solid var(--line);
+  width: 100%;
+  padding: 1.2rem 0.5rem;
+}
+.build-choice:hover {
+  background: var(--faint);
+}
+.build-choice .mono {
+  color: var(--rust);
+}
+@media (max-width: 640px) {
+  .citation-grid,
+  .build-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .build-choice {
+    gap: 0.35rem;
+  }
+}

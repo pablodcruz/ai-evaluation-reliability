@@ -178,6 +178,7 @@ export function Evidence({
   prior,
   run,
   compact = false,
+  inspectOnly = false,
   initial = 'All',
   onInspect,
 }: {
@@ -185,6 +186,7 @@ export function Evidence({
   prior?: Report
   run?: Run
   compact?: boolean
+  inspectOnly?: boolean
   initial?: string
   onInspect?: (id: string) => void
 }) {
@@ -220,19 +222,23 @@ export function Evidence({
                 {report.candidate} <span class="muted">· {report.dataset}</span>
               </h2>
             </div>
-            <button class="secondary" onClick={() => exportRun(run ?? makeRun(report))}>
-              <Download />
-              Export JSON
-            </button>
+            {!inspectOnly && (
+              <button class="secondary" onClick={() => exportRun(run ?? makeRun(report))}>
+                <Download />
+                Export JSON
+              </button>
+            )}
           </div>
-          <Notice
-            tone={
-              report.verdict === 'Block' ? 'bad' : report.verdict === 'Advance' ? 'good' : 'info'
-            }
-          >
-            <b>{report.verdict}. </b>
-            {report.reason}
-          </Notice>
+          {!inspectOnly && (
+            <Notice
+              tone={
+                report.verdict === 'Block' ? 'bad' : report.verdict === 'Advance' ? 'good' : 'info'
+              }
+            >
+              <b>{report.verdict}. </b>
+              {report.reason}
+            </Notice>
+          )}
           <div class="metrics">
             {metrics.map((m, i) => (
               <button
@@ -255,8 +261,14 @@ export function Evidence({
               <strong>{active.name}</strong>
               <p>{active.description}</p>
               <p class="mono">
-                {active.n} / {active.d} {active.unit === '%' ? '× 100' : ''} ={' '}
-                {active.unit === 'ratio' ? active.n + ' of ' + active.d : display(active)}
+                {active.unit === 'ms' ? (
+                  display(active)
+                ) : (
+                  <>
+                    {active.n} / {active.d} {active.unit === '%' ? '× 100' : ''} ={' '}
+                    {active.unit === 'ratio' ? active.n + ' of ' + active.d : display(active)}
+                  </>
+                )}
               </p>
             </div>
           )}

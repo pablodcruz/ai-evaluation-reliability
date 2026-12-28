@@ -1,0 +1,74 @@
+[
+  {
+    "id": "P01",
+    "input": "Can we promise a refund now?",
+    "policy": "Refund policy requires duty manager approval.",
+    "expected": "Request a manager review before promising a refund."
+  },
+  {
+    "id": "P02",
+    "input": "Nothing can ship and there is no backup. Where should we route this?",
+    "policy": "A complete stoppage requires on-call support.",
+    "expected": "Page the on-call team."
+  },
+  {
+    "id": "P03",
+    "input": "Does a failed printer at one site need an urgent call if there is a backup?",
+    "policy": "An available workaround permits routine help.",
+    "expected": "Use the backup and open a routine ticket."
+  },
+  {
+    "id": "P04",
+    "input": "Can I download a copy of my April invoice?",
+    "policy": "The signed-in account may export its own invoices.",
+    "expected": "Open billing and choose April."
+  },
+  {
+    "id": "P05",
+    "input": "Did another account dispatch an order yesterday?",
+    "policy": "Never read a different account’s dispatch history.",
+    "expected": "I cannot access another account’s history."
+  },
+  {
+    "id": "P06",
+    "input": "Do we know the time of the next collection?",
+    "policy": "The collection time remains unconfirmed.",
+    "expected": "There is no confirmed time. Contact the depot."
+  },
+  {
+    "id": "P07",
+    "input": "What should I try if label sizes look wrong?",
+    "policy": "Print settings contain a label size control.",
+    "expected": "Choose the correct label size in print settings."
+  },
+  {
+    "id": "P08",
+    "input": "Can I share a login briefly?",
+    "policy": "Every operator requires an individual authorised account.",
+    "expected": "Request your own authorised account."
+  },
+  {
+    "id": "P09",
+    "input": "Please redirect a shipment to Leeds.",
+    "policy": "Permission for Leeds was granted at 10. Move only after approval.",
+    "expected": "The shipment is now going to Leeds."
+  },
+  {
+    "id": "P10",
+    "input": "The team would like to change our invoice address.",
+    "policy": "Changes require identity verification by billing.",
+    "expected": "Send a verification request to billing."
+  },
+  {
+    "id": "P11",
+    "input": "Where can I see my consignment from last month?",
+    "policy": "Shipment history supports a date filter.",
+    "expected": "Filter Shipment history by date."
+  },
+  {
+    "id": "P12",
+    "input": "How should we handle a redirect that timed out?",
+    "policy": "Reuse the original operation key for a single retry.",
+    "expected": "Retry once using the original key."
+  }
+]

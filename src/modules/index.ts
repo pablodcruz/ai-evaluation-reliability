@@ -1,3 +1,5 @@
+import { Release } from './Release'
+import { ShieldCheck } from 'lucide-preact'
 import { Feedback } from './Feedback'
 import { MessagesSquare } from 'lucide-preact'
 import { Agent } from './Agent'
@@ -73,5 +75,14 @@ export const modules = [
     time: 10,
     icon: MessagesSquare,
     component: Feedback,
+  },
+  {
+    name: 'Release readiness',
+    title: 'Release readiness',
+    summary:
+      'The dispatch assistant is ready for a release review. Choose a build, defend your decision and set a stop rule.',
+    time: 12,
+    icon: ShieldCheck,
+    component: Release,
   },
 ]

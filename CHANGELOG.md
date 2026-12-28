@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-8 · Release decision and offline evaluation report
+
+- Added five synthetic builds and 180 attempts covering repeatability, retrieval, action safety, cost and latency.
+- Added evidence citations, monitoring, escalation and rollback decisions with policy feedback and optional inclusion of free text in the report.
+
 ## EVAL-7 · Feedback review and regression candidates
 
 - Added a six-item inbox with correction, classification, duplicate checks and an explicit reviewer decision per candidate.
