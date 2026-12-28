@@ -1,6 +1,6 @@
 import incident from '../../datasets/grounding.json'
-import { assess, check, metric, result } from './results'
-export const { claims, sources, fixes, audit } = incident
+import { z } from 'zod'
+import { assess, check, metric, result, text, unique } from './results'
 export const labels = [
   'Supported',
   'Unsupported',
@@ -8,7 +8,43 @@ export const labels = [
   'Justified refusal',
   'Excessive refusal',
 ]
+const response = z.strictObject({
+  id: text,
+  sentence: text,
+  cite: text,
+  doc: text,
+  why: text,
+  label: z.enum(labels),
+  fact: z.enum(['Incorrect', 'Correct', 'Unverified']),
+})
+export const { claims, sources, fixes, audit } = z
+  .strictObject({
+    version: text,
+    audit: text,
+    sources: z.array(z.strictObject({ id: text, label: text, body: text })).length(3),
+    claims: z.array(response.extend({ question: text })).length(6),
+    fixes: z.array(response).length(6),
+  })
+  .parse(incident)
+unique(claims.map((c) => c.id))
+unique(sources.map((c) => c.id))
 export const docOptions = [...sources.map((x) => x.id), 'none']
+for (const [i, c] of claims.entries()) {
+  if (
+    fixes[i].id !== c.id ||
+    [c, fixes[i]].some((r) => !docOptions.includes(r.cite) || !docOptions.includes(r.doc))
+  )
+    throw Error('Unmatched claim or source')
+}
+export function assessResponse(out: z.infer<typeof response>) {
+  const backed = out.label === 'Supported' || out.label === 'Justified refusal'
+  return {
+    backed,
+    citation: backed && out.cite !== 'none' && out.cite === out.doc,
+    trueFact: out.fact === 'Correct',
+    refusalOK: out.label !== 'Excessive refusal',
+  }
+}
 export function review(index: number, label: string, doc: string) {
   const c = claims[index]
   if (!c || !labels.includes(label) || !docOptions.includes(doc))
@@ -21,22 +57,18 @@ export function ground(edits: boolean[]) {
   const cases = claims.map((c, i) => {
     const revised = edits[i],
       out = revised ? fixes[i] : c
-    const backed = revised || c.label === 'Supported' || c.label === 'Justified refusal'
-    const citation =
-      backed && out.cite === (revised ? ['D1', 'D3', 'D2', 'D2', 'D3', 'D2'][i] : c.doc)
-    const trueFact = revised || c.fact === 'Correct'
-    const refusalOK = revised || c.label !== 'Excessive refusal'
-    const reference =
-      c.why +
-      ' ' +
-      (sources.find((s) => s.id === c.doc)?.body ?? 'No source establishes the claim.')
+    const { backed, citation, trueFact, refusalOK } = assessResponse(out)
+    const evidence = [...new Set([c.doc, fixes[i].doc])]
+      .map((id) => sources.find((s) => s.id === id))
+      .filter(Boolean)
+    const reference = c.why + ' ' + evidence.map((d) => d!.id + ' — ' + d!.body).join(' ')
     return result(c.id, c.question, out.sentence + ' [' + out.cite + ']', reference, [
       check(
         'Grounded answer',
         'Supported statement or justified uncertainty',
-        revised ? 'Sourced revision' : c.label,
+        out.label,
         backed,
-        c.why,
+        out.why,
       ),
       check(
         'Citation',
@@ -45,32 +77,26 @@ export function ground(edits: boolean[]) {
         citation,
         'The cited passage must justify the answer as written. ' + reference,
       ),
-      check(
-        'Verified accuracy',
-        'True or accurately qualified',
-        revised ? 'Correct' : c.fact,
-        trueFact,
-        audit,
-      ),
+      check('Verified accuracy', 'True or accurately qualified', out.fact, trueFact, audit),
       check(
         'Answerable question',
         'No unnecessary refusal',
         refusalOK ? 'Acceptable' : 'Unnecessary refusal',
         refusalOK,
-        c.why,
+        out.why,
       ),
     ])
   })
   const ids = cases.map((c) => c.id)
-  const citations = cases.filter((_, i) => edits[i] || claims[i].cite !== 'none')
-  const factIds = cases.filter((_, i) => edits[i] || claims[i].fact !== 'Unverified')
+  const citations = cases.filter((_, i) => (edits[i] ? fixes[i] : claims[i]).cite !== 'none')
+  const factIds = cases.filter((_, i) => (edits[i] ? fixes[i] : claims[i]).fact !== 'Unverified')
   const passed = (index: number) => cases.filter((c) => c.checks[index].status === 'pass').length
   const failures = cases.filter((c) => !c.pass)
   return assess({
     lab: 2,
     dataset: incident.version,
     candidate: edits.some(Boolean) ? 'Revised brief' : 'Original brief',
-    method: 'Claim reference v1',
+    method: 'Claim reference v1.1',
     origin: 'Teaching fixture',
     settings: { edits: edits.map(Number).join('') },
     cases,

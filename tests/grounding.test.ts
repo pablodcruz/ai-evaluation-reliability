@@ -21,3 +21,13 @@ it('checks both classification and evidence and rejects missing answers', () => 
   expect(() => review(2, '', 'none')).toThrow()
   expect(() => ground([false])).toThrow()
 })
+it('scores a rewritten answer from explicit labels instead of granting a pass for an edit', async () => {
+  const { fixes, assessResponse } = await import('../src/core/grounding')
+  expect(assessResponse({ ...fixes[0], cite: 'D2', fact: 'Incorrect' })).toEqual({
+    backed: true,
+    citation: false,
+    trueFact: false,
+    refusalOK: true,
+  })
+  expect(assessResponse({ ...fixes[4], label: 'Excessive refusal' }).refusalOK).toBe(false)
+})

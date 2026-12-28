@@ -98,3 +98,17 @@ describe('routing policy', () => {
     expect(evaluate(fresh).totals.possible).toBe(40)
   })
 })
+it('rejects a scorer that passes its sentinels and then hides one real error', () => {
+  const b = dispatch('B')
+  expect(() =>
+    evaluate(b, 1, (item, raw) => {
+      const row = score(item, raw)
+      if (item.id === 'S11') {
+        row.checks[5].status = 'pass'
+        row.pass = true
+        row.critical = false
+      }
+      return row
+    }),
+  ).toThrow('check evidence disagree')
+})

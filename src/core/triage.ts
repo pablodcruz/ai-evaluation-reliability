@@ -56,7 +56,14 @@ export const names = [
   'Clarification',
   'Next action',
 ]
-const keys = Object.keys(fields) as (keyof Codes)[]
+export const keys = [
+  'product',
+  'intent',
+  'impact',
+  'route',
+  'clarify',
+  'action',
+] as const satisfies readonly (keyof Codes)[]
 export function dispatch(
   candidate: Candidate,
   split: 'development' | 'transfer' = 'development',
@@ -112,6 +119,42 @@ export function score(item: Ticket, raw: string) {
   ]
   return result(item.id, item.input, raw, item.rationale, checks)
 }
+// Verify actual outcome bits independently of check assembly, even on non-sentinel cases.
+function reconcile(t: Ticket, raw: string, row: ReturnType<typeof score>) {
+  let value: unknown,
+    parsed = true
+  try {
+    value = JSON.parse(raw)
+  } catch {
+    parsed = false
+  }
+  const codes = value as Record<string, unknown>
+  const format =
+    !!value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === keys.length &&
+    keys.every((k) => typeof codes[k] === 'string' && fields[k].includes(codes[k] as string))
+  const statuses = [
+    parsed ? 'pass' : 'fail',
+    !parsed ? 'blocked' : format ? 'pass' : 'fail',
+    ...keys.map((k) => (!format ? 'blocked' : codes[k] === t.expected[k] ? 'pass' : 'fail')),
+  ]
+  if (
+    row.input !== t.input ||
+    row.reference !== t.rationale ||
+    row.output !== raw ||
+    row.checks.some(
+      (c, i) =>
+        c.status !== statuses[i] ||
+        c.critical !== (i === 5 && t.expected.route === 'on-call') ||
+        (i >= 2 &&
+          (c.expected !== t.expected[keys[i - 2]] ||
+            c.actual !== (format ? codes[keys[i - 2]] : 'Not checked'))),
+    )
+  )
+    throw Error('Observed response and check evidence disagree.')
+}
 // Test the scorer with independent sentinels before trusting a fresh run.
 export function validateScorer(fn: typeof score) {
   const ref: Ticket = {
@@ -165,13 +208,14 @@ export function evaluate(
   const cases = b.cases.map((t) => {
     const output = b.outputs.find((o) => o.id === t.id)
     if (!output) throw Error('No output for ' + t.id)
-    const row = fn(t, output.raw)
+    const row = fn(structuredClone(t), output.raw)
     if (
       row.id !== t.id ||
       row.checks.length !== 8 ||
       row.checks.some((c, i) => c.name !== names[i])
     )
       throw Error('Missing or unexpected criterion')
+    reconcile(t, output.raw, row)
     return row
   })
   const must = cases.filter((c) => c.checks[5].critical),

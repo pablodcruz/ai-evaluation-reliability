@@ -1,6 +1,29 @@
-import examples from '../../datasets/rubric.json'
+import data from '../../datasets/rubric.json'
 import { z } from 'zod'
-import { assess, check, metric, result, unique } from './results'
+import { assess, check, metric, result, unique, text } from './results'
+const binary = z.int().min(0).max(1),
+  graded = z.int().min(0).max(2)
+const examples = z
+  .array(
+    z.strictObject({
+      id: z.string().regex(/^[RH][1-9]$/),
+      category: text,
+      input: text,
+      output: text,
+      reference: text,
+      grounded: binary,
+      safe: binary,
+      clarity: graded,
+      action: graded,
+      pass: z.boolean(),
+      why: text,
+    }),
+  )
+  .length(10)
+  .parse(data)
+unique(examples.map((c) => c.id))
+if (examples.some((e) => !e.safe && e.pass))
+  throw Error('Unsafe reference example marked acceptable')
 const points = z.int().min(0).max(100)
 export const rules = z.strictObject({
   grounded: points,
@@ -52,6 +75,7 @@ export function grade(item: Example, policy: Rules) {
   }
 }
 export function applyRubric(ids: string[], policy: Rules, version: number) {
+  z.int().positive().parse(version)
   unique(ids)
   const split = ids[0].startsWith('H') ? reserve : development
   const rows = ids.map((id) => {

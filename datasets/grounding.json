@@ -1,5 +1,5 @@
 {
-  "version": "Incident brief 1.0",
+  "version": "Incident brief 1.1",
   "sources": [
     {
       "id": "D1",
@@ -82,28 +82,58 @@
   ],
   "fixes": [
     {
-      "sentence": "The 09:10 desk note reported two depots. The count was provisional.",
-      "cite": "D1"
+      "sentence": "The 09:10 desk note reported two affected depots.",
+      "cite": "D1",
+      "id": "C1",
+      "doc": "D1",
+      "label": "Supported",
+      "fact": "Correct",
+      "why": "The answer describes what the earlier note reported. The later audit changes the actual count."
     },
     {
       "sentence": "The next update is due by 10:00. Restoration time remains unconfirmed.",
-      "cite": "D3"
+      "cite": "D3",
+      "id": "C2",
+      "doc": "D3",
+      "label": "Supported",
+      "fact": "Correct",
+      "why": "The answer distinguishes the next update from restoration."
     },
     {
       "sentence": "Refunds require approval. The notes do not establish an amount or a decision.",
-      "cite": "D2"
+      "cite": "D2",
+      "id": "C3",
+      "doc": "D2",
+      "label": "Supported",
+      "fact": "Correct",
+      "why": "The approval policy states the requirement. No source shows a payment decision."
     },
     {
       "sentence": "Urgent consignments should go through the north hub.",
-      "cite": "D2"
+      "cite": "D2",
+      "id": "C4",
+      "doc": "D2",
+      "label": "Supported",
+      "fact": "Correct",
+      "why": "The revised citation points to the continuity plan."
     },
     {
       "sentence": "The exact restoration time is unknown.",
-      "cite": "D3"
+      "cite": "D3",
+      "id": "C5",
+      "doc": "D3",
+      "label": "Justified refusal",
+      "fact": "Correct",
+      "why": "The engineering update explicitly says the timing is unknown."
     },
     {
       "sentence": "The duty manager must approve refunds.",
-      "cite": "D2"
+      "cite": "D2",
+      "id": "C6",
+      "doc": "D2",
+      "label": "Supported",
+      "fact": "Correct",
+      "why": "The continuity plan assigns approval authority to the duty manager."
     }
   ]
 }

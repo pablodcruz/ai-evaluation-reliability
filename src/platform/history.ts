@@ -1,3 +1,4 @@
+import { replay } from '../core/replay'
 import { z } from 'zod'
 import { assess, specSchema, type Report } from '../core/results'
 
@@ -17,7 +18,7 @@ const storedReport = specSchema.extend({
 })
 const runSchema = z
   .strictObject({
-    id: z.string().max(80),
+    id: z.string().min(1).max(80),
     time: z.iso.datetime(),
     report: storedReport,
     imported: z.boolean().optional(),
@@ -64,11 +65,11 @@ export function makeRun(report: Report): Run {
 export const packRun = (run: Run) =>
   JSON.stringify({ format: 'training-partner/report-1', run }, null, 2)
 export function readRun(json: string): Run {
-  if (json.length > 2_000_000) throw Error('File exceeds limit')
+  if (new TextEncoder().encode(json).length > 2_000_000) throw Error('File exceeds limit')
   const { run } = z
     .strictObject({ format: z.literal('training-partner/report-1'), run: runSchema })
     .parse(JSON.parse(json))
-  return { ...run, imported: true }
+  return { ...run, report: replay(run.report), imported: true }
 }
 export function download(name: string, content: string, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([content], { type }))

@@ -39,7 +39,7 @@ const resultSchema = z.strictObject({
   input: text,
   output: raw,
   reference: text,
-  checks: z.array(checkSchema).min(1),
+  checks: z.array(checkSchema).min(1).max(64),
   pass: z.boolean(),
   critical: z.boolean(),
 })
@@ -68,7 +68,7 @@ export const metricSchema = z.strictObject({
   d: z.number().nonnegative(),
   unit: z.enum(['%', 'ratio', 'count', 'ms', '£', 'score']),
   description: text,
-  ids: z.array(text),
+  ids: z.array(text).max(250),
 })
 export type Metric = z.infer<typeof metricSchema>
 export function metric(
@@ -103,7 +103,7 @@ export const specSchema = z.strictObject({
     .record(z.string(), z.union([z.boolean(), z.number(), z.string().max(8000)]))
     .default({}),
   cases: z.array(resultSchema).min(1).max(250),
-  metrics: z.array(metricSchema).default([]),
+  metrics: z.array(metricSchema).max(48).default([]),
   verdict: text,
   reason: text,
 })
@@ -118,7 +118,12 @@ export function assess(input: Spec) {
     if (c.pass !== recomputed.pass || c.critical !== recomputed.critical)
       throw Error('Inconsistent case result')
   }
+  unique(['Whole cases', 'Checks passed', 'Critical failures', ...spec.metrics.map((m) => m.name)])
   for (const m of spec.metrics) {
+    if (m.ids.length) unique(m.ids)
+    if (m.unit === 'ratio' && m.n > m.d) throw Error('Invalid ratio')
+    if (m.d > 0 && !Number.isFinite(m.n / m.d)) throw Error('Invalid quotient')
+    if (!m.ids.length && m.n > 0) throw Error('Metric has no evidence')
     if (m.ids.some((id) => !ids.includes(id)) || (m.unit === '%' && m.n > m.d))
       throw Error('Invalid metric')
   }

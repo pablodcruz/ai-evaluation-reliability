@@ -1,7 +1,35 @@
 import library from '../../datasets/library.json'
 import { z } from 'zod'
-import { assess, check, metric, result } from './results'
-export const { documents, questions } = library
+import { assess, check, metric, result, text, unique } from './results'
+export const { documents, questions } = z
+  .strictObject({
+    version: text,
+    documents: z
+      .array(
+        z.strictObject({
+          id: text,
+          title: text,
+          current: z.boolean(),
+          passages: z.array(z.tuple([text, text])).min(1),
+        }),
+      )
+      .length(6),
+    questions: z
+      .array(z.strictObject({ id: text, text, topic: text, gold: z.array(text), note: text }))
+      .length(5),
+  })
+  .parse(library)
+unique(documents.map((d) => d.id))
+unique(questions.map((q) => q.id))
+const sourceIndex = documents.flatMap((d) =>
+  d.passages.map(([topic], i) => ({ id: d.id + '.' + (i + 1), topic, current: d.current })),
+)
+for (const q of questions) {
+  const relevant = sourceIndex.filter((p) => p.current && p.topic === q.topic)
+  if (q.gold.length) unique(q.gold)
+  if (q.gold.length !== relevant.length || !relevant.every((p) => q.gold.includes(p.id)))
+    throw Error('Incorrect relevance key')
+}
 export const settings = z.object({
   query: z.string().trim().min(1).max(200),
   k: z.int().min(1).max(6),
@@ -142,9 +170,12 @@ export function retrieve(index: number, input: Settings) {
   )
   const report = assess({
     lab: 3,
-    dataset: library.version + (s.oldKey && index === 0 ? ' · incomplete key' : ''),
+    dataset:
+      library.version +
+      (s.whole ? ' · documents' : ' · passages') +
+      (s.oldKey && index === 0 ? ' · incomplete key' : ''),
     candidate: q.id + ' · ' + s.mode + ' · k=' + s.k,
-    method: 'Lexical search and extract v1',
+    method: 'Lexical search and extract v1.1',
     origin: 'Local calculation',
     settings: s,
     cases: [row],

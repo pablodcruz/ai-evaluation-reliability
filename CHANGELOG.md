@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10a · Reproducibility and evaluator reliability
+
+- Recalculate imported reports with allow-listed scoring functions and compare the full result. Refuse incompatible versions or altered evidence.
+- Validate source references, metric coverage and menu options. Test a scorer that hides one real outage after passing its sentinels.
+- Give revised claims explicit evidence judgements and distinguish retrieval units in dashboard comparisons.
+
 ## EVAL-9b · Local evaluation sandbox
 
 - Added structured synthetic cases, raw responses, validation and JSON or JSONL dataset round trips.

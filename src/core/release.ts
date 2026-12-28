@@ -266,13 +266,12 @@ export const rollbacks = [
   'Restore the last approved process if a gate fails',
   'Wait until the monthly review',
 ] as const
-export const planSchema = z
+const structured = z
   .strictObject({
     build: z.enum(builds),
     decision: z.enum(decisions),
     citations: z.array(text).min(2).max(4),
     caseId: text,
-    reason: z.string().trim().min(24).max(1200),
     monitor: z.enum(monitors),
     escalate: z.enum(escalations),
     rollback: z.enum(rollbacks),
@@ -287,9 +286,14 @@ export const planSchema = z
     )
       ctx.addIssue({ code: 'custom', message: 'Select distinct metrics and an existing attempt.' })
   })
+export const planSchema = structured.safeExtend({ reason: z.string().trim().min(24).max(1200) })
 export type Plan = z.infer<typeof planSchema>
 export function reviewPlan(raw: Plan) {
-  const plan = planSchema.parse(raw),
+  const { reason, ...plan } = planSchema.parse(raw)
+  return reviewStructured(plan)
+}
+export function reviewStructured(input: unknown) {
+  const plan = structured.parse(input),
     r = release(plan.build)
   const selected = r.cases.find((c) => c.id === plan.caseId)!
   const advice = gate(r)

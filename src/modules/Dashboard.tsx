@@ -151,7 +151,7 @@ export function Dashboard() {
       setImported(run)
     } catch {
       notify(
-        'Cannot open that report. Choose a valid lab JSON export under 2 MB with matching totals.',
+        'Cannot open that report. Choose a valid lab JSON export under 2 MB that reproduces with this version of the lab.',
       )
     }
   }
@@ -182,8 +182,8 @@ export function Dashboard() {
       {message && <Notice tone="bad">{message}</Notice>}
       {imported ? (
         <Notice>
-          External report · read-only. Totals reconciled from its checks. The observations, custom
-          metrics and judgements are unverified.{' '}
+          External report · read-only. Scores and verdict reproduced locally. The source of the
+          observations and reviewer inputs remains unverified.{' '}
           <button class="link" onClick={() => setImported(null)}>
             Close report
           </button>

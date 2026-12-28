@@ -129,7 +129,7 @@ function assessRoutes(
     settings: {
       review: version ? 'Approved locally' : 'Starter sample',
       added: approved.map((x) => x.id).join(' '),
-      decisions: JSON.stringify(reviewed),
+      decisions: JSON.stringify(processSchema.parse(reviewed)),
     },
     cases,
     metrics: [

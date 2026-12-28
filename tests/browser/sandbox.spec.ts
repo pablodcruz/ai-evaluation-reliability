@@ -18,13 +18,11 @@ test('edit a prompt without changing scores, export JSONL, reject invalid rows a
   const lines = (await readFile(await (await waiting).path(), 'utf8')).trim().split('\n')
   expect(lines.length).toBe(15)
   const load = (s: string) =>
-    p
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'sample.jsonl',
-        mimeType: 'application/x-ndjson',
-        buffer: Buffer.from(s),
-      })
+    p.locator('input[type=file]').setInputFiles({
+      name: 'sample.jsonl',
+      mimeType: 'application/x-ndjson',
+      buffer: Buffer.from(s),
+    })
   await load(lines[0] + '\n' + lines[0])
   await expect(p.getByText(/unique ID/)).toBeVisible()
   await expect(button(p, /Checks passed/)).toContainText('119 / 120')
