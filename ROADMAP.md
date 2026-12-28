@@ -1,50 +1,60 @@
-# Development record and roadmap
+# Project status, roadmap and recovery
 
-[Project overview](README.md) · Development branch · 28 December 2026
+[Run the lab](README.md) · [Development record](CHANGELOG.md) · [Reproduce the checks](docs/testing.md) · [Integration plan](docs/integration.md)
 
-**Current scope** — Development is approved through EVAL-10. See the [changelog](CHANGELOG.md) for implemented milestones. The following sequence records the original design intent. No licence or application hosting has been enabled.
+## State on 28 December 2026
 
-## Delivery sequence
+The existing public repository began empty. Its first branch, `development`, became the default. The branch contains a working static lab with eight activities, 19 worked dashboard examples, personal history, an editable sandbox, 77 local model observations, three workshop plans, offline distribution and decision exports. No hosted application, account, telemetry service or paid API is configured. The site and the lab develop independently.
 
-| Priority | Milestone and independently reviewable outcome | Key risk or dependency |
+Use the [source audit](docs/evidence.md) for the evidence behind the project, [methodology](docs/methodology.md) for the current calculations and [architecture](docs/architecture.md) for the data model. The [changelog](CHANGELOG.md) records each increment. An original audit or an older passing workflow describes only its own revision.
+
+## Milestones and remote checks
+
+Each listed implementation is on the development branch. The push was checked against the remote commit at each milestone. The table records historical results. Check the [latest workflow for this branch](https://github.com/pablodcruz/ai-evaluation-reliability/actions/workflows/verify.yml?query=branch%3Adevelopment) for the current documentation and any later work.
+
+| Milestone | Delivered | Revision | GitHub Actions |
+| --- | --- | --- | --- |
+| EVAL-0 | Public evidence audit and initial design | `35c9641` | Documentation only. No workflow yet. |
+| EVAL-1 | Prompt regression, dispatch recording and early dashboard | [`2725578`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/2725578) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52255784298) |
+| EVAL-2 | Claim grounding and verified accuracy | [`bb301a1`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/bb301a1) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52256173712) |
+| EVAL-3 | Retrieval, generation and key errors | [`538b1e0`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/538b1e0) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52256661446) |
+| EVAL-4 | Sampling, rubric weights and transfer | [`87195f6`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/87195f6) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52256955808) |
+| EVAL-5 | Human scoring and judge probes | [`9ba528a`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/9ba528a) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52257703325) |
+| EVAL-6 | Tool calls, approval and recovery | [`9237349`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/9237349) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52258333423) |
+| EVAL-7 | Reviewed feedback and dataset freezing | [`9e9a157`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/9e9a157) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52258634421) |
+| EVAL-8 | Repeated attempts and release review | [`8e555e1`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/8e555e1) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52259255155) |
+| EVAL-9a | Dashboard comparisons and failure analysis | [`ecf24e1`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/ecf24e1) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52259918706) |
+| EVAL-9b | Local sandbox and file interchange | [`9c74654`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/9c74654) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52260344288) |
+| EVAL-10a | Full report replay | [`7c1c23a`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/7c1c23a) | [Passed on rerun](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52260993874) |
+| EVAL-10b | Workshop catalogue and enlarged text checks | [`9d0748f`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/9d0748f) | [Failed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52261814307) |
+| EVAL-10c | Offline file and evidence manifest | [`a3b8514`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/a3b8514) | [Failed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52262482733) |
+| EVAL-10d | Reflow fix, batch retrieval and Python audit | [`e5899f6`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/e5899f6) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52263527864) |
+| EVAL-10e | Comparison settings and offline glossary | [`45a9ad7`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/45a9ad7) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52264082532) |
+| EVAL-10f | Print and PDF review | [`0a0dfa4`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/0a0dfa4) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52264948082) |
+| EVAL-10g | Mobile failure inspector | [`824baff`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/824baff) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52265854773) |
+
+The first EVAL-10a job timed out installing browsers. Its rerun passed. EVAL-10b failed in the browser stage. EVAL-10c added detailed reporting and identified enlarged claim buttons overflowing in Firefox. EVAL-10d corrected the layout without weakening the test. Subsequent runs passed through EVAL-10g. Local verification of EVAL-10g covered 68 Vitest tests, eight Python tests and 33 Chromium browser tests. Its GitHub run exercised the browser tests across Chromium, Firefox and WebKit. The documentation increment adds two Vitest checks and a browser journey against the public JSONL exercise.
+
+## Priorities for the next review
+
+| Priority | Decision or test | Evidence needed |
 | --- | --- | --- |
-| Now | **EVAL-0** · [Evidence](docs/evidence.md), [learning design](docs/learning-design.md), [architecture](docs/architecture.md) and [ecosystem](docs/ecosystem.md) | Confirm the target users, rights, provenance and decision rule. |
-| First | **EVAL-1** · Complete one prompt comparison from prediction through repair, transfer and export | Validate the proposed threshold and critical labels with another reviewer. Establish automated tests before building the interface. |
-| Next | **EVAL-2** · Match claims to evidence and distinguish truth, support and refusal | Source dates and a separate factual reference are essential. |
-| Next | **EVAL-3** · Search, re-chunk and rerank a small local library | Relevance judgements must follow chunk versions. Separate retrieval, generation and labelling errors. |
-| Next | **EVAL-4** · Build and version a rubric, then test it on a reserved sample | Avoid tuning on the test set or burying critical harm in a weighted average. |
-| Next | **EVAL-5** · Score blind pairs and calibrate a simulated judge | Control order and verbosity. Small samples cannot demonstrate general judge reliability. |
-| Extend | **EVAL-6** · Inspect safe and unsafe execution traces with the same final answer | All actions must remain fictional. Check side effects, isolation and approval order. |
-| Extend | **EVAL-7** · Deduplicate corrections, approve a candidate locally and replay two versions | A single opinion cannot silently rewrite the answer key. |
-| Extend | **EVAL-8** · Justify a release option and export an evidence report | Define risk ownership, repeated runs, cost, monitoring and rollback before evaluating. |
-| Consolidate | **EVAL-9** · Compare compatible runs and experiment with local JSON or JSONL datasets | Start basic export and run history in EVAL-1. Add cross-lab views only once their denominators are known. |
-| Review | **EVAL-10** · Audit accessibility, reliability, reproducibility, documentation and integration | Rehearse restoration in a clean checkout and report untested devices, unresolved defects and release blockers. |
+| 1 | Validate the educational outcome | Observe a non-coder and a developer without coaching. Time first choice and first review. Require an explanation on a fresh case. Follow the [trial protocol](docs/learning-design.md). |
+| 1 | Check the reference standards | Independently label the critical, ambiguous and refusal cases. Resolve disagreements and version policy changes before making broader claims. |
+| 1 | Finish human accessibility checks | Exercise physical phones, screen readers, forced colours, high zoom and PDF reading order. Use [testing guidance](docs/testing.md). |
+| 1 | Resolve rights and distribution | Decide whether other organisations may reuse the teaching material commercially. Confirm attribution and reserved marks before applying any licence or distributing a public release. |
+| 2 | Plan a small facilitated pilot | Test whether mixed teams can agree a release recommendation, identify the limiting evidence and propose a falsifying test. Completion alone is insufficient. |
+| 2 | Harden long-term portability | Consider a versioned history migration and recovery from conflicting tabs. Today progress is per browser and imported reports require compatible scoring logic. |
+| 3 | Validate a Training Partner link | Review the catalogue, origin, links, accessibility and rollback plan on an approved environment. Keep deployment and site changes separate. |
+| 3 | Investigate external interoperability | Start with local assertion parity on a reviewed sample. Use [the options assessment](docs/ecosystem.md). Keep hosted tracing, paid inference and external submissions off pending explicit approval. |
 
-The [teaching sequence](docs/learning-design.md) specifies the action and assessment in each lab. A future sandbox may change thresholds, case sets, weights and supported criteria. Prompt drafts must be clearly separated from recorded responses. No navigation should lead to a future feature.
+## Public visibility and commercial use
 
-## What needs to be proved
+Lead with the working decision and real screenshots in the README. Keep the source audit, tests and local instructions one click away. Suggested repository topics include `ai-evaluation`, `prompt-regression`, `rag-evaluation`, `ai-reliability` and `technical-training`. A suitable short description is “Eight hands-on AI evaluation labs with reproducible examples, a local dashboard and a release review.” Review topic and description changes with the owner before changing repository settings.
 
-The public examples establish that small deterministic workflows can run locally. They do not establish business impact, robust semantic assessment or readiness for a real deployment.
+The distinctive offer is a common decision for both technical and business learners, a counterexample to a tempting metric, a repair, a repeat and a transferable evidence record. Test demand for facilitated calibration workshops and separately commissioned policy reviews. Keep the standalone material meaningful and keep private client work separate. No learner impact, adoption or sales have been established.
 
-| Gap | Response and evidence needed |
-| --- | --- |
-| A perfect fixture hides regressions | Include a plausible winner with a newly broken case. Require a learner to identify the harm without prompting. |
-| Surface checks miss meaning | Demonstrate an irrelevant answer passing a proxy. Keep human assessment separate and measure disagreement. |
-| Contaminated or unrepresentative samples | Version development and transfer packs. Record overlap, sampling rationale, label disagreements and exposed cases. |
-| A bad evaluator can award a pass | Validate coverage and test known failures, a broken rule, an empty run and exact boundary values. |
-| High average hides costly harm | Publish vetoes before scores. Require explicit decisions on privacy, permissions and recovery. |
-| Mobile friction and unreliable persistence | Test the longest evidence at 320 CSS pixels, keyboard focus and blocked storage. Preserve a readable manual path. |
-| Unverified model provenance | Use original synthetic fixtures until approved captures are available. Report the limitation in every run. |
-| Lost environment or accidental publication | Keep the repository self-contained, verify every remote SHA, track checks and keep deployment separate. |
-
-## Public repository strategy
-
-- Use the existing public project repository and a dedicated `development` branch. Do not overwrite divergent work, force-push or merge without approval. Keep the first commit suitable for public review.
-- Lead with a concrete decision, then link the exercise, tests and methodology. Once the UI works, add genuine desktop and mobile screenshots, a short local quick start and links to versioned examples. Avoid speculative demo links.
-- Suggested topics after implementation include `ai-evaluation`, `prompt-regression`, `rag-evaluation`, `ai-reliability` and `technical-training`. Keep the repository description accurate about current capabilities.
-- At EVAL-1 add CONTRIBUTING, SECURITY, CHANGELOG, a glossary, dataset cards, metric definitions, a trainer guide and an accessibility test record. Accept only synthetic examples with provenance. Provide a private route for sensitive reports before inviting contributions.
-- Use GitHub Actions on pushes and pull requests with read-only permissions, pinned actions, frozen dependencies and no provider secrets. Check data, types, evaluator tests, static build, browser flows and accessibility. Do not deploy from CI. EVAL-0 is a documentation review with local checks only.
-- Ship one meaningful reviewed increment at a time. Use annotated releases after approval. GitHub source access, branch integration and public application hosting are separate decisions.
+Use pinned, read-only checks on pushes and pull requests. Preserve the development branch. No merges, public releases, hosting, site integration or provider connections are automatic.
 
 ## Licensing proposal
 
@@ -54,10 +64,11 @@ Recommend [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for original
 
 Keep brand assets, third-party material and separately commissioned or restricted content out of the grant. Use a clear path-by-path rights table and attribution record before adding licence files. Existing public repositories do not automatically gain these licences. No public reuse licence is granted here by this proposal.
 
-## Resume and verify
+## Resume from the verified source
 
-1. Check the remote branches and compare the intended development tip to the local checkout. Start from the existing branch. Do not assume a `main` branch exists in a newly initialised repository.
-2. Read this file, the [evidence and reproduction commands](docs/evidence.md) and the [first lab](docs/first-lab.md). Use the README for startup and the changelog to identify the next unfinished work.
-3. For this milestone check Markdown rendering, internal links, the hand-calculated transitions and public suitability. For later milestones record commands, actual test counts, browser versions and any skips at the reviewed revision.
-4. Review the staged diff and scan for secrets, personal details, copied material and accidental generated files. Commit only verified changes. Push just the intended branch, compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/development` and check GitHub Actions for that SHA. Record absent workflows separately from passes.
-5. Use the last verified remote commit for recovery. Review any newer work before resuming. Keep a separate verified Git bundle when useful. Exclude local audit material and unrelated repositories from backups of this project.
+1. Inspect `git status --short --branch`, `git remote -v` and `git log -5 --oneline`. Check the fetch identity against `pablodcruz/ai-evaluation-reliability` without copying credentials into logs. Preserve outstanding work. Fetch the development branch without resetting the current checkout.
+2. For a fresh machine, follow the [README](README.md#run-locally) and [testing guide](docs/testing.md). A pinned environment may start detached. Compare its SHA to the remote before selecting an existing branch or creating a new development branch. Avoid overwriting divergence.
+3. Read the latest changelog entry and current issues. Keep new examples synthetic. Record a reference expectation and a failed counterexample. Run the relevant tests, inspect the rendered UI and review all intended changes.
+4. Check paths, public suitability, credentials, rights, generated files and `git diff --cached --check`. Only commit verified work. Push just the intended development branch without force. Compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/development`. Query GitHub Actions for that exact SHA. Record failures and fixes separately.
+5. Keep a self-contained recovery bundle outside the checkout when handing over. Run `git bundle create ../lab.bundle refs/heads/development HEAD`, then `git bundle verify ../lab.bundle`. Restore into a fresh directory with `git clone --branch development ../lab.bundle ../lab-restored` and verify the SHA and tests. The restored origin points at the bundle. Confirm the correct GitHub remote before future network operations.
+6. The bundle contains committed history. It excludes browser progress, pending changes, the dependency cache and generated output. Export useful reports separately. Keep private reviews, credentials and participant data out of the repository and public archives.

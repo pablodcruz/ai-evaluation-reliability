@@ -8,7 +8,7 @@ The most useful result is the difference between **passing checks** and **passin
 
 I inspected the [AI Engineering Notebook at 7af1490](https://github.com/pablodcruz/ai-engineering-notebook/tree/7af1490edf19f34aea308bff425b28d7240d659c). GitHub Pages reported a successful build from that revision on the main branch. GitHub also reported successful validation, link and Pages workflows on the same commit. The audit network returned HTTP 403 for the Pages host. I rendered all five HTML files locally with their committed data in Chromium. This verifies the files and interactions described below. Live delivery and provider calls remain unverified.
 
-**Implemented** means executable logic was found. **Reproduced** means a local check ran in this review. A **fixture** is fixed training data. An **exercise** asks the reader to perform work. All proposed lab features belong to the [roadmap](../ROADMAP.md).
+**Implemented** means executable logic was found. **Reproduced** means a local check ran in this review. A **fixture** is fixed training data. An **exercise** asks the reader to perform work. This audit records discovery before development. The [current lab](../README.md) uses independently authored examples.
 
 ### Prompt comparison
 

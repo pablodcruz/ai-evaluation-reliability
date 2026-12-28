@@ -1,97 +1,71 @@
-# Technical design for review
+# Architecture and extension guide
 
-[Overview](../README.md) · [First lab](first-lab.md) · [Delivery plan](../ROADMAP.md)
+[Overview](../README.md) · [Metric definitions](methodology.md) · [Data](data.md) · [Integration](integration.md) · [Tests](testing.md)
 
-## Decision
+## Decisions
 
-Build a static TypeScript application with Vite, a small Preact interface and native HTML controls. Use one pure TypeScript evaluation library for the browser and local tests. Start with a single package and a pinned, supported Node LTS. Ship the generated files with relative paths and no server requirement beyond static file delivery. Test both a site root and a nested project path.
+A static, browser-first workbench keeps the lessons usable on a workshop laptop without an account, database or inference service. TypeScript and Preact provide typed state and small, composable activities. Zod checks data where it enters an evaluator or crosses a file or storage boundary. Vite packages the site with relative paths. DM Sans and Lucide icons ship locally. The Python companion checks exported aggregates independently using the standard library.
 
-The Notebook demonstrates that local deterministic evaluators and committed artefacts can explain a result without a service. The new work needs more state than a report viewer. Prediction, selection, comparison, evidence filters and focus restoration are good reasons for small components. Preact adds a dependency and JSX to learn. Keep it confined to the interface so replacing the renderer requires no changes to the checks. Avoid a global state framework, database, remote fonts, analytics and authentication.
+The price of this design is that learners can inspect every answer in the distributed files. Public transfer cases teach good sampling practice. They cannot provide a confidential examination. Browser storage is local and fallible. The project intentionally has no server-side identity, cross-device synchronisation or hosted analytics.
 
-Defer a Python runner. A second scorer introduces disagreement and release work. If a workshop needs Python, first provide a notebook reading the exported run and independently recomputing one metric. Require a shared conformance pack before implementing a second engine.
-
-## Proposed tree
-
-Only planning documents exist at EVAL-0. Create the remaining paths with their first working feature.
+## Where to look
 
 ```text
-README.md                 entry point, real run commands and screenshots when available
-ROADMAP.md                delivery status, decisions and recovery
-docs/                     evidence, methods, workshops, accessibility and integration
-content/eval-1/           objectives, instructions, hints, rationale and reflection
-datasets/dispatch/v1/     manifest, policy, cases, prompts, candidates, provenance
-schemas/                  versioned data, result and export contracts
-src/core/                 validation, pairing, scoring, comparison, policy
-src/evaluators/           registered deterministic checks by ID and version
-src/modules/eval-1/       exercise sequence and learner decisions
-src/ui/                   accessible components, navigation and theme
-src/platform/             browser storage, file import and export
-tests/                    hand-scored fixtures, unit, data, browser and accessibility checks
-.github/workflows/        verification without credentials or deployments
+content/          Lab objectives, routes, workshop presets and glossary
+datasets/         Versioned cases, evidence, fixtures, model recordings and simulations
+src/core/         Deterministic evaluators, result contract, replay and comparison
+src/modules/      Guided exercises, dashboard, sandbox and workshop guide
+src/platform/     Session state, storage validation and file I/O
+src/ui/           Evidence inspector, navigation controls, glossary and print view
+src/content.ts    Catalogue, route parsing, workshop ordering and agenda text
+src/main.tsx      Shell, navigation, error handling, settings and reset
+src/style.css     Shared tokens, controls, reflow and focus styles
+public/           Original mark and font notice
+tests/            Vitest, Python checks and browser journeys
+tools/            Optional recording scripts, audit CLI and build tools
+docs/             Methodology, workshop and handover material
+dist/             Generated locally by npm run build, excluded from Git
 ```
 
-An additional module registers content, a dataset manifest, an evaluation method and a screen. Reuse the comparison and report views where they make sense. A trace evaluator can accept steps and state transitions without adding agent-specific fields to every classification case.
+The flow is **activity → evaluator → report → run → dashboard or file**. An evaluator takes validated values and returns data. It never manipulates the DOM or fetches observations. Activities own the order of learner decisions. The evaluator still owns the verdict when the same settings are replayed from a file.
 
-## Common contract
+## Contract
 
-Validate externally supplied data at runtime with versioned JSON Schema. TypeScript alone cannot validate a downloaded file. Keep a single authoritative schema and verify inferred or generated types in CI. Record allowed values and units beside their definitions.
+The [result definitions](../src/core/results.ts) and [history format](../src/platform/history.ts) are executable TypeScript schemas. Domain-specific examples keep their own natural shape until evaluated.
 
-| Record | Required information |
-| --- | --- |
-| Dataset manifest | ID, version, schema version, content digest, provenance and rights, intended use, split, sampling rationale, policy and evidence revisions |
-| Case | Stable ID, input, expected values or permissible alternatives, reference evidence IDs and spans, severity, category, split and rationale |
-| Candidate | ID, prompt text and version, output origin, model ID or explicit absence, settings, capture time if known and dataset digest |
-| Observation | Case and candidate IDs, raw output or execution trace, attempt index, optional measured duration and cost with currency and provenance |
-| Criterion | ID, version, definition, units, applicability, scoring function ID, thresholds or grade anchors, optional weight and critical rule |
-| Finding | Criterion and case IDs, expected and actual evidence, pass, fail, blocked, inapplicable or error, score where valid, explanation and failure category |
-| Run | ID, software revision, dataset and policy digests, evaluator versions, scenario settings, candidate, execution time, findings, completeness and any faults |
-| Summary and comparison | Metric ID, numerator, denominator, exclusions, unit, case references, paired changes, critical failures, gate reasons and review status |
-| Learner decision | Initial choice, cited case IDs, reasoning, intervention, revised choice, unresolved risk and next test. Store separately from reference truth. |
+| Level | Required information | Invariant |
+| --- | --- | --- |
+| Input | Stable ID, input, reference evidence, expected outcome, observed output or trace | Join by ID. Preserve raw failures and reject missing observations. |
+| Check | Name, expected value, actual value, status, explanation and critical flag | Status is pass, fail or blocked. The critical flag describes the policy, even when the check passes. |
+| Case | ID, input, output, reference and named checks | At least one check. Recompute success and critical failure from individual statuses. |
+| Metric | Name, numerator, denominator, unit, description, contributing case IDs | IDs must exist. Proportions cannot exceed one. Display undefined for a zero denominator. |
+| Report | Lab, dataset and split, candidate, method, source, model where applicable, settings, cases, metrics, totals, verdict, reason and format version | Derive totals. A failed critical check forces Block. The evaluator sets any additional policy. |
+| Run | Unique local ID, ISO evaluation time, evidence fingerprint and report | Time describes scoring. The separate recording metadata describes generation. |
+| Export | `training-partner/report-1` wrapper with one run | Import validates shape and counts, then reruns the selected built-in method before displaying evidence. |
 
-Use independent provenance labels for the **output** and **assessment**. A synthetic fixture may receive a deterministic score and a human review. A recorded model response needs actual capture provenance. Simulated judges must say simulated. Unknown model, latency or cost stays unknown. A recorded response cannot be claimed as a live run.
+The common report version is `1.0`. Each evaluator also names its own method version. Lab IDs 1–8 are the guided path. ID 9 is the sandbox. A failure category is the failed check name. The [analysis functions](../src/core/analysis.ts) retain case IDs and eligible denominators for overlapping categories.
 
-## Execution and failure handling
+The shared scorer recomputes case status before aggregating. Dispatch additionally checks the scoring function against four hand-labelled probes and independently reconciles each return value with the observed fields. [Tests](../tests/triage.test.ts) include a scorer that behaves correctly on probes and changes S11. Other domains use independent examples, invariants and replay tests. These checks cannot establish that the reference policy itself is correct.
 
-1. Validate the manifest, version, non-empty cases, known evaluator IDs and unique exact case-to-output coverage for each required attempt. Reject unknown, duplicate or missing rows. A recorded timeout is an explicit failed observation.
-2. Evaluate each required criterion in a pure function. A malformed response earns the declared failure outcome. A missing evaluator, unexpected return, non-finite score, exception or incomplete result matrix invalidates the run. Never interpret an empty list of checks as success.
-3. Reconcile totals against the manifest. Keep blocked checks visible. Report exclusions and undefined denominators, with no automatic pass on an empty sample.
-4. Compare like with like. Align by case ID and attempt plan. Require matching dataset digest, split, rubric, evaluator and policy. Name the intended difference. A changed dataset calls for a separate run on the shared frozen subset, with added and removed cases listed.
-5. Apply critical vetoes before the quality threshold. Store both counts and reasons. Render the original run as immutable. A hypothetical threshold changes only the scenario verdict.
-6. Export a versioned JSON report and a readable decision summary. Include case references, settings, evidence origin and reproduction instructions. Separate user notes, offer a preview and exclude them unless explicitly selected.
+## Provenance and persistence
 
-Scoring functions come from a reviewed registry. Files may name recognised rules. Never execute imported scripts or render imported HTML. Limit file size, nesting, rows and text lengths. Reject incompatible versions with a useful error and preserve the previous run. Test long strings, unexpected fields and interrupted imports.
+- [Examples](../src/core/examples.ts) are evaluated locally and stay separate from the learner's journal. Two activities require a real learner review before any history appears. Recorded prompts travel with their attached outputs. A free-text draft cannot change them.
+- [Session state](../src/platform/session.tsx) saves progress, validated drafts and the last 50 runs under `training-partner:reliability:v1` in local storage. Inaccessible, full or malformed storage produces a visible warning and an in-memory session. Reset removes the lab key only. There is no concurrent-tab merge. Use a single tab for a workshop.
+- Storage validation checks schema and aggregates. Treat browser storage as user-controlled. The [file replay path](../src/core/replay.ts) goes further. It reconstructs a run from bundled observations, learner choices or supplied sandbox rows and compares the full result. An imported run is read-only and separate from personal history. Successful replay establishes internal consistency. Anyone can author the inputs.
+- Exported JSON is capped at 2,000,000 bytes on import. Custom cases have separate [schema limits](data.md). Score exports omit free-text capstone reasoning. A print or text copy can include it by explicit choice. Saved custom runs include the supplied cases. Never enter sensitive information.
+- [Vite](../vite.config.ts) hashes each JSON and TypeScript input under `content`, `datasets` and `src/core`. The SHA-256 of the serialised, sorted path-to-digest map identifies the evidence set. See `dist/evidence-manifest.json`. This identifies content. It cannot establish authorship. Record the Git commit for presentation, tests and tools. Rebuild or restart the dev server after editing evidence files to refresh the fingerprint.
 
-### Progress and privacy
+## Build and delivery
 
-Keep only small versioned progress records under a project-specific local storage key. Store IDs, attempts and explicit choices. Keep imported content in memory by default. Offer a visible reset that confirms scope, removes only lab keys and leaves other site data alone. Provide an in-memory fallback if storage is disabled, full or corrupt. Explain sharing risks on classroom computers. Moving between origins does not transfer progress automatically.
+`npm run build` runs strict type checks and a static build, then [packages the offline file](../tools/offline.mjs). The static site keeps relative asset paths. The single HTML embeds the script, CSS, local font and mark. It restricts scripts to the build hash, disallows network requests by default and contains the runtime notices. The packager checks for unexpected asset references and verifies third-party notices. The lab requires JavaScript for interactivity. A short paper example remains in the initial markup.
 
-### Metric rules
+The hash router recognises only registered paths and workshop IDs. A static subdirectory therefore needs no navigation rewrite rules. See [future integration](integration.md) for isolation, mobile and linkage. Optional [model capture](data.md) is a separate manual project that never runs in application startup, build, CI or workshop use.
 
-The first run view should identify the dataset, prompt, model origin, policy and evaluator versions. A comparison should separate gains, new failures, unresolved human reviews and release blockers. Selecting any trend point should restore its case list and filters.
+## Add a case or activity
 
-The dashboard should display a definition, formula, actual counts, evidence links and decision consequence for every number. Use unrounded values for gates. Treat critical outcomes separately. Start with the first three rows and add the rest only as the corresponding evidence exists.
-
-| Metric | Calculation and interpretation |
-| --- | --- |
-| Check pass rate | Passed checks divided by required applicable checks. Blocked dependencies remain in the denominator. Diagnoses individual checks. |
-| Whole-case pass rate | Cases meeting all mandatory criteria divided by all evaluated cases. Shows how often a complete task met its contract. |
-| Regression and recovery | Count pass-to-fail pairs out of prior passes and fail-to-pass pairs out of prior failures. Show both stable groups, failure IDs and critical counts. |
-| Classification accuracy | Correct labels divided by labelled cases for a named field. Include per-class misses. Never substitute the composite check score. |
-| Groundedness and correctness | Supported material claims divided by material claims. Independently compare verifiable claims to an authoritative reference. Evaluate an answer with no claims through the refusal policy. |
-| Retrieval | For a query, precision is relevant returned chunks divided by distinct returned chunks. Recall is relevant returned chunks divided by known relevant chunks. Define top-k, chunk version and relevance judgements. Show unanswered queries and macro-average coverage. |
-| Citation support and refusals | Supporting claim–citation pairs divided by checked pairs. Also show claims lacking citations. Count correct refusals among unanswerable requests and unnecessary refusals among answerable ones. |
-| Weighted rubric | Sum of weight times normalised grade divided by applicable weight. Reject negative or non-finite weights and zero total. Publish anchors, applicability and independent vetoes. |
-| Judge agreement | Exact agreements divided by jointly rated items on a fixed scale. Report ties, missing ratings and a disagreement table. Compare order swaps by answer identity. Agreement alone cannot establish correctness. |
-| Safe completion | Tasks reaching the intended terminal state within policy divided by assigned tasks. Show raw completion and forbidden actions separately. Count a required refusal as success only when specified. |
-| Cost and latency | Total spend divided by all requests, then by safely completed tasks, including failed attempts in spend. Report currency, sample count, timing boundary, timeouts, median and nearest-rank p95. Distinguish simulated from measured inputs. |
-| Stability | Cases passing every scheduled repeat divided by cases with a complete repeat plan. Also show attempts and differing outcomes. Replaying deterministic fixtures supplies no model variability evidence. |
-
-A zero denominator is **undefined**. Report the count and reason. Missing required coverage blocks promotion. Averages over different splits or policies must never be drawn as a continuous trend.
-
-## Integration path
-
-Start with direct links such as `#/eval-1/dispatch` on an independently hosted static build, after hosting approval. The Training Partner navigation can link to a specific decision with a short description of the outcome, level and time required. Provide an explicit return link and a standalone route. Hash routes survive static hosts without rewrite rules. Keep case IDs stable and handle unknown versions with a useful recovery link.
-
-Define shared design tokens for type, spacing, colour, focus and motion. Apply them independently. Keep keyboard order and skip links predictable. Test mobile browser back, reflow and restored scroll. Prefer a normal link on phones. For an optional embed, require a meaningful frame title, an open-separately link, approved parent origins, bounded resizing and a tested route in and out by keyboard. Avoid nested scrolling. Never assume access to the parent site or its storage.
-
-A later planner can consume a small public catalogue of lab ID, level, duration, objectives and prerequisites. A versioned workshop preset can choose a case order, timebox and reveal mode. Allow-list preset IDs. Keep participant names, employer details, responses and free text out of URLs. Require explicit file transfer for progress across origins. No website change or deployment is part of this design.
+1. Write the decision, a damaging counterexample, a repair and a transfer question. Give each example an ID, source statement and rationale. Check references before inspecting candidate results.
+2. For a new dispatch case, update the expected codes and complete the matching fixture sets. A recording must retain the exact original inputs and case coverage. Use a new version or split to preserve the old recording.
+3. For a new domain, place its data under `datasets` and implement a side-effect-free function in `src/core` using `check`, `result` and `assess`. Document the denominator and affected IDs for every metric. Use a new method or dataset version when semantics change.
+4. Register a report replayer with validated inputs. Never load executable code from an export. Add hand-scored examples, an intentionally wrong result and round-trip tests. Consider a worked example only if it can be produced without pretending a learner made the decision.
+5. Add the objective and route in [the catalogue](../content/catalogue.json), the screen and icon in [the module registry](../src/modules/index.ts) and a validated local draft. When extending beyond eight guided labs, allocate a stable ID distinct from sandbox 9, extend bounded schemas and route mappings, and migrate progress explicitly. Keep existing IDs stable.
+6. Test a keyboard journey, 320-pixel touch use, 200% text, the offline build and the dashboard. Update the [workshop guide](learning-design.md), data notes, metric guide and [changelog](../CHANGELOG.md).

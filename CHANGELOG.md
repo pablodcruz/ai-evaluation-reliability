@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10h · Documentation, trainer materials and continuity
+
+- Replace design proposals with the working product guide, local instructions, actual captures, metric definitions, glossary, extension and integration plans.
+- Record the verified milestones, historical CI findings, privacy guidance, rights proposal and recovery instructions. Keep human label review, screen-reader trials and observed learner timings open.
+- Publish a synthetic two-case JSONL exercise and check its repair from both TypeScript and the browser. Local verification passed 70 Vitest checks, eight Python checks and 34 Chromium tests.
+
 ## EVAL-10g · Make failures visible on small screens
 
 - Put failed critical checks first in the case inspector. Retain the original check order in results and exports.

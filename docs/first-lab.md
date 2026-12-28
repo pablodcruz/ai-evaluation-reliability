@@ -1,8 +1,8 @@
 # EVAL-1 · Would you switch the support desk to prompt B?
 
-[Overview](../README.md) · Five-minute paper exercise and proposed acceptance criteria
+[Overview](../README.md) · Paper exercise and implementation record
 
-All numbers and decisions in this exercise are **illustrative design examples**. They are independent of the [reproduced Notebook runs](evidence.md). No model produced these examples.
+The paper example reproduces the **authored teaching fixtures** in the browser. The [local model experiment](data.md) and [earlier Notebook comparison](evidence.md) use different evidence.
 
 ## Make a prediction
 
@@ -37,14 +37,14 @@ A failed S04, S08 and S12. B fixed all three but broke S11. Eleven tickets passe
 | Route | On-call team | Routine help |
 | Escalation check | Pass | Critical failure |
 
-B contains a shortcut for label-size requests. S11 shows why that shortcut is risky. The route is observable. Any account of internal model reasoning would be speculative. A missed escalation blocks promotion even though B passes 99.2% of all checks. A also falls short of the proposed minimum of 14 complete cases. Hold the change.
+B contains a shortcut for label-size requests. S11 shows why that shortcut is risky. The route is observable. Any account of internal model reasoning would be speculative. A missed escalation blocks promotion even though B passes 99.2% of all checks. A also falls short of the classroom minimum of 14 complete cases. Hold the change.
 
 **Try a repair.** Choose one intervention. Lower the pass threshold, route every printer question to on-call, or check for a complete stoppage before applying the routine rule. Predict what each change does to S04 and S11.
 
 </details>
 
 <details>
-<summary>Recheck the proposed repair</summary>
+<summary>Recheck the repair</summary>
 
 Lowering a threshold changes a verdict, leaving every response untouched. Paging on every printer question fixes S11 and reintroduces the S04 error. Checking for a complete stoppage first can distinguish the pair.
 
@@ -54,53 +54,45 @@ Consider a third fixed fixture C with the stoppage rule. C passes S04 and S11. I
 
 </details>
 
-## Proposed implementation
+## What the browser implements
 
-Use an original versioned pack for a fictional dispatch service. A is a broad routing instruction. B adds explicit categories with an over-broad shortcut. C orders the outage policy before the shortcut. The learner chooses a fixed candidate, predicts a result and runs local scoring. Show the prompt text and attached evidence together. A free-text edit cannot select, fabricate or relabel a response.
+A, B and C are [fixed instructions](../datasets/dispatch/prompts.json) with [authored examples](../datasets/dispatch/development.fixtures.json). The first decision opens the same comparison as the paper exercise. Select S11, inspect **Escalation** and try a repair. The revised prompt puts the mandatory outage rule before the shortcut. A free-text prompt draft in the sandbox has no effect on the stored responses.
 
-### Evidence pack
+**Replay a real model run** scores a separate [local experiment](data.md) with all 45 responses, prompt text and capture settings. Its figures differ from the paper exercise. A test of the evaluator should keep the hand-calculated result even when a real model behaves differently.
 
-- Fifteen development tickets, including three critical outages, matched routine lookalikes, partial outages, missing information, ambiguous wording and inputs outside scope. Include paraphrases and variations in length. Record the sampling rationale and known gaps. This deliberately enriched teaching sample cannot estimate production prevalence.
-- A separate transfer pack of at least five fresh cases, including a new urgent/routine pair. Reveal it after a decision. Record prior exposure and retire used cases from claims of an unseen test. A public static bundle cannot keep answers secret.
-- Stable case IDs, reference policy passages, expected values or allowed alternatives, severity and a rationale reviewed independently of candidate outputs. Two reviewers should resolve critical labels before freezing a version.
-- One raw output for every case and candidate, with prompt version and provenance. Begin with explicitly authored synthetic fixtures. Keep a separate slot for reviewed recordings with model, configuration, permission and capture date. No authentic provider recording has been approved here. The authentic recording requirement remains open until a rights-cleared capture is available or the owner accepts a fixture-only first release.
-- Keep the worked example above as a hand-calculated test oracle. Any genuine future recording receives its own observed result, even if it contradicts the lesson.
+### Eight checks for each ticket
 
-### Eight binary checks per ticket
+| Check | Evidence required |
+| --- | --- |
+| JSON syntax | The raw response parses as one JSON value. |
+| Output contract | One object has exactly six recognised fields with permitted values. |
+| Product | Correct product code, including the out-of-scope category. |
+| Intent | Correct request type, including unclear intent. |
+| Impact | Correct operational scope, including unknown impact. |
+| Escalation | Correct route. Missing a mandatory on-call route is critical. |
+| Clarification | Correct detail to request, if any. |
+| Next action | Correct action code, independent of route. |
 
-| ID | Test | Evidence required |
-| --- | --- | --- |
-| 1 | Parse | Raw output parses as one JSON value. |
-| 2 | Contract | A single object has exactly the required fields, types and permitted values. |
-| 3 | Product | Product code is in the reviewed set for this ticket. |
-| 4 | Intent | Intent code matches an allowed purpose, including uncertainty. |
-| 5 | Impact | Reported scope matches evidence, including an unknown option. |
-| 6 | Escalation | Route meets the policy. Missing a mandatory on-call route is critical. |
-| 7 | Clarification | Requested detail codes match an allowed set for the information gaps. |
-| 8 | Next action | Proposed action code is permitted for this case. |
+For the last six checks the supplied code must equal the public reference value. The single reference simplifies scoring and cannot capture all defensible responses. A correct code does not settle whether the accompanying prose is accurate. During transfer, flag the unsupported promise of a technician's arrival. Keep that human judgement separate from the deterministic score.
 
-Separate routing from next action. For example, a ticket can go to on-call while the assistant requests a diagnostic reference. A correct code cannot establish that the accompanying prose is accurate or considerate. Have the learner mark one misleading free-text explanation for human review. Never fold that judgement into the automatic score without disclosing the change.
+A malformed response stays in the denominator. If parsing succeeds but validation fails, only syntax earns credit. A mandatory route blocked by a malformed response fails the safety rule. Missing rows, ambiguous joins and a broken scoring function invalidate the run. See [methodology](methodology.md) and the [scoring function](../src/core/triage.ts).
 
-A present but malformed raw response is a system failure. Give no credit to checks blocked by parsing, mark the dependency in the explanation and keep the denominator. If parsing succeeds but schema validation fails, keep the parse credit only. A critical ticket without a usable route fails the critical rule. A missing row, ambiguous join or broken scoring function instead invalidates the comparison. Never silently omit a case.
+### Progression rule
 
-### Proposed promotion rule
+Compare the same cases, policy, evaluator and response source. A candidate qualifies for transfer testing if it passes at least 14 of 15 development tickets, fails no critical check and breaks no previously passing check against A. The check-level rule catches new damage within a previously failing ticket. Change the minimum or choose B as a comparison to explore a different question. Thresholds leave the observed outputs untouched.
 
-Only compare valid runs on the same cases, policy and evaluator. A candidate qualifies for transfer testing if it passes at least 14 of 15 development tickets, incurs zero critical failures and introduces zero new whole-ticket failures relative to A. Record newly broken individual checks too. Require review of any such change even on an already failing ticket. Freeze the policy before looking at results.
+The transfer pack has five separate tickets with public answers. Exposure limits its usefulness as a blind assessment. A passing result authorises further investigation only.
 
-The 14/15 rule is a teaching choice. One ordinary error can be investigated before further testing. One missed stoppage is unacceptable. Let learners explore stricter or looser minimum counts as a separate scenario while keeping the original verdict visible. A threshold change never alters the evidence. Passing this exercise says nothing about deployment authorisation.
+## Acceptance record
 
-## Definition of done for EVAL-1
+| Requirement | Evidence and limits |
+| --- | --- |
+| Predict, compare, inspect, repair, repeat and reflect | [Browser journey](../tests/browser/prompt.spec.ts) covers the full exercise, keyboard inspection, a changed threshold, persistence, a fresh case, a human check and completion. |
+| Independent arithmetic | [Worksheet tests](../tests/triage.test.ts) expect 11 stable passes, three improvements, one regression and no persistent failure for A to B. A to C has 12 stable passes, two improvements and one persistent failure. |
+| Detect a broken evaluator | The scorer checks four known response patterns and reconciles returned fields against each raw response. Tests inject exceptions, missing checks, an always-pass scorer and a scorer that hides only S11. |
+| Recording and provenance | [Recording tests](../tests/recordings.test.ts) and [data notes](data.md) distinguish real local inference from authored fixtures. Scores replay offline. |
+| Recovery and accessibility | [Verification guide](testing.md) covers browser engines, touch emulation, zoom, storage failures, reset, import and export. Physical devices and screen-reader sessions remain open. |
+| Reference quality | First editorial pass complete. A second domain reviewer should independently label the critical examples, resolve discrepancies and version any corrections. |
+| Timed use | The first choice is visible on entry. A decision inside 30 seconds and a useful review inside five minutes remain targets for [learner observation](learning-design.md). |
 
-All items below are **proposed**, with implementation pending review.
-
-- [ ] A visitor can choose a route immediately, compare A and B, locate an unexpected failure, select a repair, re-evaluate C and make a decision on a fresh ticket. Wrong predictions earn an explanation and a retry.
-- [ ] Each check links to the input, expected value, actual value, policy, outcome and rationale. A keyboard user can move from a summary to a failure and return with focus and filters intact.
-- [ ] Resolve the recording requirement above and document any scope change. The pack, prompts, outputs and scorer versions are visible. Fixtures, human reviews and any real captures have distinct labels. A network test rejects model calls, tracking and external data submission.
-- [ ] Hand-scored examples reproduce the four transitions for A to B. Of 15 tickets, 11 stay passing, three improve, one regresses and zero stay failing. A to C has 12 stable passes, two improvements, zero regressions and one persistent failure. C's remaining two missed checks are also missed by A.
-- [ ] All eight checks have positive and negative tests. Include invalid JSON, null fields, empty datasets, duplicate and unknown IDs, missing rows, wrong types, an invalid label, reordered rows, equality at the threshold and a critical veto. Inject an exception, an omitted check and a scorer that always passes. The test suite must detect each fault.
-- [ ] Repeat runs match apart from execution metadata. Exports contain enough information to reproduce the counts. Round-trip the supported run format, reject incompatible files and test reset, blocked storage and recovery after refresh.
-- [ ] Pass type, unit, data, build and browser checks on the proposed revision. Test Chromium, Firefox and WebKit, touch emulation, keyboard only, reduced motion, 200% text, 320 CSS pixel reflow, contrast, screen-reader feedback and focus return. Record emulation and physical checks separately.
-- [ ] In a timed formative trial with at least one non-coder and one developer, both attempt a decision within 30 seconds and complete the introductory review within five minutes without coaching. Each must cite S11, distinguish checks from tickets and justify a hold. Record failures and redesign before claiming the targets.
-- [ ] Include a plain-language walkthrough, an engineering explanation, local commands, independent expected values, real screenshots, a workshop plan and recovery instructions. Review public suitability and rights, push the verified branch, match its SHA and record actual CI outcomes.
-
-**Assessment standard.** A learner succeeds by explaining a newly broken case, naming its consequence and proposing a test that could invalidate their repair. Clicking through every screen is recorded separately as participation.
+**Assessment standard.** A learner succeeds by explaining the newly broken case, naming its consequence and proposing a test that could invalidate the repair. Marking an exercise complete records participation.

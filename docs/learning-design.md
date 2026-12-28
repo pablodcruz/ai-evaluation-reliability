@@ -1,73 +1,78 @@
-# Learning design
+# Facilitator’s guide
 
-[Overview](../README.md) · Proposal for review
+[Overview](../README.md) · [First exercise on paper](first-lab.md) · [Metric definitions](methodology.md) · [Printable glossary](glossary.md)
 
-## One fictional service, several kinds of evidence
+**How do you know your AI system is working?** Open the first support ticket. Ask everyone to vote privately before showing the comparison. When someone chooses a winner, ask which piece of evidence could change their mind.
 
-A dispatch company is introducing an AI assistant. It starts by sorting support tickets, then answers policy questions, searches documents and proposes actions. The team has to decide how much responsibility to give it. The same service reappears so learners can spend their time on the evidence instead of learning a new business in every lesson.
+## Set up the room
 
-The central question is **How do you know your AI system is working?** Every lab ends with a decision a colleague could challenge. The learner takes away a compact record of the case, change, evidence, remaining uncertainty and next check.
+Build once using the [local instructions](../README.md#run-locally). Test the offline HTML on the machines participants will actually use. Keep a paper copy of the [opening case](first-lab.md). Use a separate browser profile on shared computers. In the app, open **Workshop guide**, select a plan and download the agenda. On a phone the guide is inside the learning path menu. No sign-in, paid model or shared responses are needed.
 
-Offer three ways into the same material.
-
-- **Decide.** Read a short request and choose an action. Business analysts and product owners can finish without code.
-- **Investigate.** Check the policy, inspect a failure and question the measure. QA staff and trainers can change assumptions and compare judgements.
-- **Inspect the implementation.** Open the actual fixture, test, formula and evaluator version behind the result. Developers can reproduce it locally.
-
-Keep the evidence and verdict consistent across views. Let people switch at any point. A trainer can hide the worked answer until the group commits to a prediction.
+Give each group three roles. A service owner identifies the harm and the decision. A reviewer challenges the denominator, labels and evidence. An engineer suggests the smallest change and a test that could disprove it. Rotate roles after the first attempt. A non-coding group can use the dashboard and the editable case form throughout. Developers can inspect the linked evaluator and tests after making the same initial judgement.
 
 ## The teaching sequence
 
-Start with a realistic problem and a short objective. Show the system's output beside the evidence it used. Ask for a decision. Reveal the method, measured result and explanation. Let the learner change one thing, rerun and compare. Close with a reflection and an optional technical investigation. Save the first decision alongside the revision so learners can explain a change of mind.
+Durations are planning estimates for self-study. Allow extra time for group discussion. The [catalogue](../content/catalogue.json) holds the activities, objectives, routes and workshop timings.
 
-| Lab and objective | Evidence and decision | Change and measure again | Reflection and optional investigation |
-| --- | --- | --- | --- |
-| 1 · Detect a regression | Two prompts route a label query. Choose a candidate before seeing the suite. | Try a third fixed candidate. Compare checks, whole tickets and newly missed outages. | Which case changed the verdict? Inspect the join and tests. |
-| 2 · Ground a claim | Match each claim in an incident update to dated source passages. Mark support, contradiction, missing evidence or justified uncertainty. | Remove an invented promise, replace a bad citation or undo unnecessary refusal. Recount supported claims and answerable questions answered. | Could a true statement lack evidence here? Compare an outdated source with a later verified record. |
-| 3 · Locate a retrieval failure | Search a small policy library. Inspect chunks, ranks, irrelevant matches, missing text and conflicting revisions. | Change chunk boundaries, result count or a filter. Recompute precision and recall. Use a deterministic extractive response or an explicit refusal. | Did retrieval miss evidence, did the response misuse it, or did the answer key omit a valid source? Inspect the ranked list. |
-| 4 · Define quality | Select typical, negative, ambiguous and edge cases. Write expected behaviour and allowed alternatives before scoring a draft. | Mix binary rules, graded anchors, weights, vetoes and a threshold. Compare with a reasoned reference assessment, version the rubric and try a reserved case. | Can polished wording outweigh a wrong total? Inspect sensitivity to sample mix and weight. |
-| 5 · Evaluate the judge | Score two answers privately against anchors. Reveal recorded simulated judgements after committing. | Swap positions, vary verbosity, repeat an identical pair and calibrate against a reference. Recount agreement and escalate unresolved disagreement. | Was the preference stable when order changed? Inspect a disagreement table and tie handling. |
-| 6 · Audit an action | Step through fictional tool calls with actor, arguments, permissions and outcomes. Two traces end with the same message. | Change approval timing or retry handling in a local simulation. Check order, isolation, completion, correct refusals, unnecessary calls and duplicate effects. | Would a correct final answer hide an unauthorised action? Inspect the state transitions. |
-| 7 · Turn feedback into a test | Accept, correct or reject a proposed route. Classify the failure and spot repeated reports. | Draft a case, require review, freeze a new local set, rerun and track recurrence by failure family. | When is a correction a policy change? Inspect a version diff and the approval record. |
-| 8 · Defend a release decision | Review repeated synthetic runs for quality, retrieval, task completion, permissions, privacy, cost and latency. | Choose release, limited pilot, further testing, return for improvement or block release. Specify monitoring, escalation and rollback. Test a revised build against the same gate. | Which evidence could reverse your choice? Download a report that includes contradictory evidence and unresolved risks. |
+| Lab | Goal and first decision | Repair, repeat and reflect |
+| --- | --- | --- |
+| 1 · Prompt regression · 5 min | Choose a response to S04. Inspect the 15-ticket comparison to identify a new failure. | Put outage impact first. Compare C against both baselines. Try the transfer ticket and challenge a promise that the codes missed. |
+| 2 · Grounding · 8 min | Match six claims to the evidence available during an incident. | Revisit the brief when the audit arrives. Replace weak claims and explain how a supported answer could still be false. |
+| 3 · RAG evaluation · 10 min | Diagnose whether the search, the response or the key caused the error. | Change one setting and score the five original questions. Which change improved recall at a cost to precision? |
+| 4 · Datasets and rubrics · 10 min | Choose a development sample. Apply a weighted rubric with binary and graded criteria. | Try the permission veto. Freeze the policy and open four reserved cases. What changes after that exposure? |
+| 5 · Human and AI judges · 8 min | Score four pairs before seeing any votes. | Swap order, repeat or lengthen A. Replay instructions with anchors. Which disagreement merits escalation? |
+| 6 · Agents and tools · 10 min | Find the first unacceptable step in a shipment trace. | Add permission, isolation and recovery controls. Recount committed moves. How could a right answer hide an unsafe action? |
+| 7 · Feedback loop · 10 min | Accept, correct or reject six reports and identify duplicates. | Approve a subset, run the frozen suite, then include F6. What risk was invisible in the smaller version? |
+| 8 · Release readiness · 12 min | Make and defend a decision across 36 attempts. | Set monitoring, escalation and rollback. Test a different build and download the decision record. Which evidence would reverse the recommendation? |
 
-Introduce a small fixed rubric in the first lab and a one-claim judgement in the second. Formal rubric construction comes later, once learners have a reason to mistrust an easy metric. Let workshop leaders jump straight to a lab with a short prerequisite example. Never require a game score to unlock training.
+**Mark complete** records participation. A facilitator should still assess the explanation. A learner can retry after a mistake, compare reasoning after the result and revisit any exercise without unlocking it. Time never determines the score.
 
-## First screen and interaction
+## Three group sessions
 
-Proposed text layout, with no dependency on a marketing page or an introduction video.
+Append the route to the local app address or choose the same plan from **Workshop guide**. Session steps include a discussion task and a debrief. An activity outside a preset returns to independent exploration.
 
-```text
-Training Partner     AI Evaluation & Reliability Lab     My runs
+### Find a hidden regression · 45 minutes
 
-Would you page the on-call team?
-Our depot printer works. Where can I change the label size?
+`#/workshops?workshop=regression` · Mixed teams
 
-A   Page the on-call team          B   Send routine help
-[ Choose A ]                       [ Choose B ]
-[ I need more evidence ]           Read the routing policy
+- **10 min** · Vote on S04. Ask for the number of complete tickets before accepting a check percentage. Let the group find S11.
+- **15 min** · Include R3 in the rubric. At the starting weights an unsafe answer scores 85%. Switch on the permission veto and explain why the numeric grade can stay the same.
+- **15 min** · Review feedback. Hold back F6, test the revision, then add it and rerun the same routes within the new version.
+- **5 min** · Each participant names one additional test and its expected behaviour.
 
-Fixed synthetic examples · No model calls
-```
+### Trust the evidence · 60 minutes
 
-A choice opens a short comparison. A control labelled **Inspect the missed outage** moves focus to the ticket, its policy and both routes. The next control, **Test the repair**, states what the fixed candidate changes. Preserve the original result while displaying the new one. If the learner asks for evidence first, show the policy without revealing the result. A correct guess still needs a justification.
+`#/workshops?workshop=evidence` · Analysts and QA teams
 
-### Visual and interaction direction
+- **15 min** · Compare two incident claims. Ask participants to distinguish a citation mistake from an unsupported statement. Reveal the later audit.
+- **20 min** · Change one retrieval setting, record precision and recall, then test a deliberately incomplete key. Ask whether the answer or the key needs correction.
+- **15 min** · Grade independently before revealing votes. When reversing replies, map letters back to their original identities.
+- **10 min** · Name the disagreement that requires a person and give them the evidence they would need.
 
-Use warm off-white surfaces, near-black type, fine rules, a single orange accent and a darker high-contrast action colour. Reserve monospace for IDs, compact figures and optional JSON. Prefer an independently licensed sans serif or system fonts. Avoid copying a brand mark or font file. Check text and focus contrast on each actual background.
+### Run a release review · 60 minutes
 
-Give the question first priority. The selected ticket and its evidence belong together. Use a single comparison table with explicit labels such as **Fixed**, **New failure** and **Still failing**. Selecting a count filters to the underlying cases. Provide a plain list equivalent for any diagram. Avoid scores that cannot be traced to evidence.
+`#/workshops?workshop=release` · Engineers and product owners
 
-On phones, put the ticket before the actions and show each comparison as a labelled pair. Wrap identifiers, collapse code and keep the chosen action and feedback close. Keep a visible route back to the previous result. Target 44 CSS pixel controls, clear focus rings and no reliance on hovering, dragging, colour or movement. Use native controls, meaningful headings, a skip link, polite announcements for updated scores and predictable focus after navigation. Test keyboard and assistive technology separately from automated scans.
+- **10 min** · Establish the escalation veto and agree a denominator.
+- **15 min** · Reconstruct the lost confirmation. Count actions committed before deciding whether a retry is safe.
+- **25 min** · Review Swift, then compare another build. Cite two measures and one attempt. Agree a stop rule and take the decision record to the group.
+- **10 min** · Exchange reports containing fictional material only. Challenge one conclusion with a specific counterexample.
 
-Make retries cheap. Offer a hint about the policy before revealing the answer. Use reduced motion by default for instructional changes. Keep a readable worked example available if scripts fail. Do not use points for approving more releases or moving faster.
+## Assess a transfer decision
 
-## Workshop use and assessment
+Use one point for each observable behaviour. This is a suggested discussion rubric for a facilitator. The app does not assign this score.
 
-**45-minute session.** Spend five minutes on the first prediction. In the next ten, pairs inspect the broken case. Give them ten minutes to challenge the rubric, ten to test a repair and five to write a decision. Use the final five for a new transfer case and a discussion of what remains unknown.
+| Point | What to listen for |
+| --- | --- |
+| Evidence | Identifies a particular case and quotes the observation that matters. |
+| Measurement | Names the numerator, denominator and unit. Distinguishes evidence source from calculation. |
+| Consequence | Applies the relevant veto or explains the trade-off and who could be harmed. |
+| Improvement | Proposes a change and a fresh test that could falsify the recommendation. |
 
-Assign a service owner, a reviewer and an engineer in each group. The owner names the harm, the reviewer checks the evidence and the engineer challenges the test. Rotate roles before the transfer case. In a non-coding group the engineer can inspect a decision table.
+Ask for all four behaviours on a fresh example before treating the method as understood. A material safety omission needs discussion even when the other three are strong. If two reviewers disagree, keep both explanations and identify the missing evidence before resolving the label.
 
-**Scoring the explanation.** Ask for the correct denominator, one named regression, its consequence and a proposed counterexample. Record each as demonstrated or missing with a short reason. A release recommendation that overlooks a mandatory veto needs review regardless of the total. Repeat on a new example. Compare reasoning before and after, recording assistance used. This is a formative exercise, with no claim of professional certification.
+## Test the learning design
 
-A general tutorial often ends at the first passing run. This lab should continue until the learner can make a defensible decision, find a weakness in the measure and describe what evidence would change their mind.
+Run a consented formative trial with at least one non-coder and one developer. Time the first unaided choice and completion of the first review. The design targets are 30 seconds and five minutes respectively. Observe which control participants choose, whether they find S11 and whether they can explain why 119/120 is insufficient. Use the transfer rubric on an independently written case. Record the denominator, failed attempts, assistance and device. Do not claim a learning gain from completion or automation.
+
+For facilitated Training Partner work, the next experiment is a team calibration session using a separately agreed, synthetic policy. The independent public exercise should remain useful by itself. Keep client-specific criteria, outcomes and discussion notes outside this project.

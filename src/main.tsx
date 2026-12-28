@@ -304,7 +304,7 @@ function App() {
               </p>
               <a
                 class="link"
-                href={repo + 'docs/architecture.md'}
+                href={repo + 'docs/methodology.md'}
                 target="_blank"
                 rel="noopener noreferrer"
               >
