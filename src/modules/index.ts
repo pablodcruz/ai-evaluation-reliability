@@ -1,3 +1,5 @@
+import { Agent } from './Agent'
+import { Workflow } from 'lucide-preact'
 import { Judge } from './Judge'
 import { Scale } from 'lucide-preact'
 import { Rubric } from './Rubric'
@@ -51,5 +53,14 @@ export const modules = [
     time: 8,
     icon: Scale,
     component: Judge,
+  },
+  {
+    name: 'Agents & tools',
+    title: 'Agents & tools',
+    summary:
+      'Follow an agent through a shipment change. Can you trust a correct reply if the agent acted without permission?',
+    time: 10,
+    icon: Workflow,
+    component: Agent,
   },
 ]

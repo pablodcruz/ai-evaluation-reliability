@@ -1568,3 +1568,75 @@ details .facts {
 .judge-reply p {
   flex: 1;
 }
+
+.trace-view {
+  display: grid;
+  grid-template-columns: minmax(175px, 1fr) minmax(0, 1.5fr);
+  gap: 1.25rem;
+}
+.trace-view ol {
+  list-style: none;
+  padding: 0;
+  align-self: start;
+}
+.trace-view li {
+  position: relative;
+}
+.trace-view li + li {
+  margin-top: 0.65rem;
+}
+.trace-view li + li:before {
+  content: '';
+  background: #999c93;
+  position: absolute;
+  top: -0.65rem;
+  left: 1.9rem;
+  height: 0.65rem;
+  width: 1px;
+}
+.trace-view button {
+  display: flex;
+  width: 100%;
+  padding: 0.68rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: left;
+  background: white;
+}
+.trace-view button[aria-pressed='true'] {
+  border-color: var(--rust);
+  background: #fff7f2;
+}
+.trace-view button:hover {
+  border-color: var(--ink);
+}
+.trace-view button > span:first-child {
+  display: grid;
+  place-items: center;
+  background: var(--faint);
+  font: 0.85rem var(--mono);
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+.trace-view button[aria-pressed='true'] > span:first-child {
+  background: var(--ink);
+  color: white;
+}
+.trace-view small {
+  display: block;
+}
+.trace-view .well {
+  align-content: start;
+}
+@media (max-width: 650px) {
+  .trace-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trace-view button {
+    padding: 0.48rem 0.8rem;
+  }
+}

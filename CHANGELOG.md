@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-6 · Agent and tool-use evaluation
+
+- Added seven dispatch scenarios with step inspection, approval, isolation, argument checks and a simulated operation ledger.
+- Compared committed effects with visible replies and distinguished retrying a failed call from repeating a successful action.
+
 ## EVAL-5 · Judge calibration and disagreement
 
 - Added blind pairwise scoring, order reversal, repeated judgements, longer answers and human escalation.
