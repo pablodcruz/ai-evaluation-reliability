@@ -3,6 +3,28 @@ import { expect, test, button } from './helpers'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+test('an embedded offline viewer keeps navigation and runs inside the lab', async ({ page: p }) => {
+  const html = await readFile('dist/AI-Evaluation-Lab.html', 'utf8')
+  await p.emulateMedia({ colorScheme: 'dark' })
+  await p.evaluate((content) => {
+    const frame = document.createElement('iframe')
+    frame.setAttribute('sandbox', 'allow-scripts')
+    frame.width = '390'
+    frame.height = '780'
+    frame.srcdoc = content
+    document.body.append(frame)
+  }, html)
+  const lab = p.frameLocator('iframe')
+  const link = (name: string) => lab.getByRole('link', { name, exact: true })
+  await lab.getByRole('button', { name: 'I need more evidence' }).click()
+  await link('Dashboard').press('Enter')
+  await expect(lab.getByRole('button', { name: 'My runs (2)' })).toBeVisible()
+  await link('Sandbox').click()
+  await expect(lab.getByRole('button', { name: 'Run evaluation' })).toBeVisible()
+  await link('Learning lab').click()
+  await expect(lab.getByRole('button', { name: /S11/ })).toBeVisible()
+})
+
 test('subdirectory assets, deep links and the evidence fingerprint', async ({ page: p }) => {
   const prefix = '/teaching/reliability/'
   await p.goto(prefix + '#/eval-3')

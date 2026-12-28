@@ -49,6 +49,10 @@ The [first decision on mobile](images/mobile.png) and [critical case inspector](
 
 The lab has a single light palette. A viewer may paint the document black or change the default colours of form controls and dialogs. The [accessibility test](../tests/browser/accessibility.spec.ts) simulates a black page with a dark system preference, then checks the exercise, dashboard and case inspector. The [offline test](../tests/browser/distribution.spec.ts) also sets a white inherited text colour. Both should leave the lab readable. System forced colours remain a separate manual check.
 
+### Inline document previews
+
+The offline test also loads the full lab into an iframe using `srcdoc` with only `allow-scripts`. The viewer blocks persistent storage. Start a comparison, open Dashboard with Enter, check both runs, visit Sandbox and return to the same case. The lab should keep its in-memory results throughout navigation. Reloading the file starts a fresh session in this mode.
+
 ## Still needs people
 
 1. Use a physical phone in portrait and landscape. Zoom and use the software keyboard to edit a case. Confirm the focused field and close control are reachable.

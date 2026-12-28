@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-10j · Navigation in embedded offline previews
+
+- Keep exercise links inside the offline lab when a viewer inserts it as an inline document. Previously the browser could open the containing page and lose the learner’s work.
+- Add a keyboard and pointer test that runs a comparison, checks both personal runs on the dashboard, opens the sandbox and returns to the failed case. The test runs with persistent storage unavailable.
+
 ## EVAL-10i · Contrast in dark document viewers
 
 - Give the app and its dialogs their own light backgrounds. Pair text and native controls with the same light palette even when a document viewer replaces the page background.

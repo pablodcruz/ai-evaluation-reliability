@@ -363,10 +363,31 @@ function App() {
     </>
   )
 }
-document.getElementById('app')!.replaceChildren()
+const root = document.getElementById('app')!
+root.replaceChildren()
+// Inline viewers (about:srcdoc) resolve relative links against the containing page.
+// Keep lab routes on this document so navigation preserves the in-memory session.
+if (location.protocol === 'about:') {
+  root.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      !(event.target instanceof Element)
+    )
+      return
+    const route = event.target.closest('a[href^="#/"]')?.getAttribute('href')
+    if (!route) return
+    event.preventDefault()
+    location.hash = route
+  })
+}
 render(
   <Provider>
     <App />
   </Provider>,
-  document.getElementById('app')!,
+  root,
 )
