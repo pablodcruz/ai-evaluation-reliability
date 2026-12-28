@@ -1,3 +1,5 @@
+import { Feedback } from './Feedback'
+import { MessagesSquare } from 'lucide-preact'
 import { Agent } from './Agent'
 import { Workflow } from 'lucide-preact'
 import { Judge } from './Judge'
@@ -62,5 +64,14 @@ export const modules = [
     time: 10,
     icon: Workflow,
     component: Agent,
+  },
+  {
+    name: 'Feedback loop',
+    title: 'The feedback loop',
+    summary:
+      'Turn a queue of support corrections into a regression suite. Which reports would you keep?',
+    time: 10,
+    icon: MessagesSquare,
+    component: Feedback,
   },
 ]

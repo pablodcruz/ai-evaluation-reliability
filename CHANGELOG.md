@@ -2,6 +2,11 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-7 · Feedback review and regression candidates
+
+- Added a six-item inbox with correction, classification, duplicate checks and an explicit reviewer decision per candidate.
+- Added local dataset versions, change-set export and paired reruns showing recurring missed outages.
+
 ## EVAL-6 · Agent and tool-use evaluation
 
 - Added seven dispatch scenarios with step inspection, approval, isolation, argument checks and a simulated operation ledger.

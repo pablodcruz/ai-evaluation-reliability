@@ -1640,3 +1640,7 @@ details .facts {
     padding: 0.48rem 0.8rem;
   }
 }
+.candidate-row + .candidate-row {
+  padding-top: 1.55rem;
+  border-top: 1px solid var(--line);
+}
