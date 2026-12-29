@@ -119,4 +119,6 @@ The learner must select a decision, cite two to four measures and an actual atte
 
 [Evaluator](../src/core/sandbox.ts) · [Tests](../tests/sandbox.test.ts)
 
+The setup translates each threshold into a count, rounding up to the first whole point or case that meets it. With 15 cases and eight equally weighted checks, 95% needs at least 114 of 120 points. The 90% whole-case minimum needs 14 of 15 cases. Pick **Edit rules** and set the whole-case minimum to 94%. It now takes all 15. The displayed requirement changes immediately. The last observed result only changes when you choose **Run evaluation**.
+
 **Weighted checks** divides the weight of passing checks by the sum of the eight weights times the number of cases. Each weight is an integer from 0 to 10. At least one must be positive. Whole cases still require all eight checks. The default floors are 95% weighted points and 90% whole cases. A malformed output holds the run and a missed outage blocks it. A prompt draft cannot alter a score. Use supplied responses to test new data and name the change that produced them.

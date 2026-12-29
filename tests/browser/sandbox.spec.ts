@@ -79,3 +79,78 @@ test('run the public workshop sample and repair the observed route', async ({ pa
   await expect(button(p, /Checks passed/)).toContainText('16 / 16')
   await expect(button(p, /W02/)).toContainText('Fixed')
 })
+
+test('a phone can run, revise thresholds and inspect the changed verdict from the setup', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.goto('/#/sandbox')
+  const run = button(p, 'Run evaluation')
+  const setup = p.getByRole('region', { name: 'Evaluation setup' })
+  const summary = p.getByRole('region', { name: 'Run summary' })
+  await p.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [320, 680],
+    [375, 667],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height })
+    await expect(run).toBeInViewport({ ratio: 1 })
+    await fits(p)
+  }
+  await expect(setup).toContainText('114 of 120 points')
+  await expect(setup).toContainText('14 of 15 cases')
+  await button(p, 'Inspect inputs').click()
+  await p.getByText('Read the prompts').click()
+  await expect(p.getByText('Baseline · Prompt A')).toBeInViewport()
+  await button(p, 'Return to setup').click()
+  await expect(setup).toBeFocused()
+  await p.getByLabel('Candidate prompt').selectOption('C')
+  await run.click()
+  await expect(summary.getByRole('status')).toContainText('Advance')
+  await expect(button(p, 'Inspect failure')).toBeInViewport()
+  await button(p, 'Inspect failure').click()
+  await expect(p.getByRole('dialog')).toContainText('S08')
+  await p.keyboard.press('Escape')
+  await button(p, 'Change scoring rules').click()
+  const whole = p.getByRole('slider', { name: 'Whole cases minimum' })
+  await whole.press('End')
+  await button(p, 'Review setup').click()
+  await expect(setup).toContainText('15 of 15 cases')
+  await button(p, 'Previous result').click()
+  await expect(p.getByText(/Inputs changed/)).toBeInViewport()
+  await expect(summary.getByRole('status')).toContainText('Advance')
+  await button(p, 'Back to setup').click()
+  await run.click()
+  await expect(summary.getByRole('status')).toContainText('Hold')
+  await expect(p.getByText(/Inputs changed/)).toHaveCount(0)
+  await fits(p)
+  await accessible(p)
+})
+
+test('zero weights stop a run and a saved result exports identically from both views', async ({
+  page: p,
+}) => {
+  await p.goto('/#/sandbox')
+  await button(p, 'Edit rules').click()
+  await p.getByText('Criterion weights').click()
+  const weights = p.getByRole('slider', { name: / weight$/ })
+  await expect(weights).toHaveCount(8)
+  for (const input of await weights.all()) await input.press('Home')
+  await expect(button(p, 'Run evaluation')).toBeDisabled()
+  await expect(p.getByText('Assign a weight first')).toBeVisible()
+  await button(p, 'Restore defaults').click()
+  await button(p, 'Review setup').click()
+  await p.getByLabel('Output source').selectOption('capture')
+  await button(p, 'Run evaluation').click()
+  const report = async () => {
+    const download = p.waitForEvent('download')
+    await button(p, 'Export JSON').click()
+    return JSON.parse(await readFile(await (await download).path(), 'utf8')).run
+  }
+  const saved = await report()
+  expect(saved.report.origin).toBe('Local model recording')
+  await p.getByRole('link', { name: 'View dashboard' }).click()
+  await expect(button(p, 'My runs (2)')).toBeVisible()
+  expect(await report()).toEqual(saved)
+})

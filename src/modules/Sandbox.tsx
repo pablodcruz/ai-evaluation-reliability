@@ -1,5 +1,17 @@
 import { useState } from 'preact/hooks'
-import { ChevronDown, Download, Upload, Plus, Play, ArrowRight } from 'lucide-preact'
+import {
+  ChevronDown,
+  Download,
+  Upload,
+  Plus,
+  Play,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  SlidersHorizontal,
+  Database,
+  FileText,
+} from 'lucide-preact'
 import {
   asRows,
   builtin,
@@ -16,26 +28,157 @@ import { type Candidate, names } from '../core/triage'
 import { compatible } from '../core/analysis'
 import { display, type Report } from '../core/results'
 import { useSession } from '../platform/session'
-import { download } from '../platform/history'
-import { Code, Dialog, Notice, Select, Tech } from '../ui/common'
+import { download, makeRun, type Run } from '../platform/history'
+import { Code, Dialog, focusSection, Notice, Select, Tech } from '../ui/common'
 import { Comparison, Evidence } from '../ui/evidence'
 import { CaseEditor } from './CaseEditor'
+import { RunSummary } from '../ui/RunSummary'
+import './sandbox.css'
 
 type Mode = 'examples' | 'capture' | 'custom'
 const options = [
-  ['examples', 'Teaching fixtures'],
+  ['examples', 'Written examples'],
   ['capture', 'Qwen recording'],
   ['custom', 'My synthetic data'],
 ] as const
 const candidates = ['A', 'B', 'C'] as const
 const sample = asRows(builtin('examples', 'B')).filter((r) => ['S04', 'S08', 'S11'].includes(r.id))
-type Outcome = { report: Report; prior?: Report; earlier: boolean; custom: boolean; saved: boolean }
+type Outcome = { run: Run; prior?: Report; earlier: boolean; saved: boolean }
+
+const jump = (to: 'setup' | 'output' | 'rules' | 'cases') =>
+  focusSection(() => document.getElementById('sandbox-' + to))
+
+function Thresholds({ count, policy }: { count: number; policy: Rules }) {
+  const points = count * policy.weights.reduce((sum, w) => sum + w, 0)
+  return (
+    <div class="limits">
+      <div class="spread">
+        <h3>Minimum to pass</h3>
+        <button class="link" onClick={() => jump('rules')}>
+          <SlidersHorizontal size={16} /> Edit rules
+        </button>
+      </div>
+      <div class="limit-values">
+        <div>
+          <strong>{policy.gate}%</strong> weighted points
+          <small>
+            {points
+              ? Math.ceil((points * policy.gate) / 100) + ' of ' + points + ' points'
+              : 'Assign a weight first'}
+          </small>
+        </div>
+        <div>
+          <strong>{policy.rate}%</strong> whole cases
+          <small>
+            {Math.ceil((count * policy.rate) / 100)} of {count} {count === 1 ? 'case' : 'cases'}
+          </small>
+        </div>
+      </div>
+      <p class="small">A missed urgent outage or a malformed response prevents a pass.</p>
+    </div>
+  )
+}
+
+function OutcomeView({
+  outcome,
+  dirty,
+  onSave,
+}: {
+  outcome: Outcome
+  dirty: boolean
+  onSave: () => void
+}) {
+  const { run, prior, saved, earlier } = outcome
+  const { report } = run
+  const title =
+    report.origin === 'Supplied responses' ? report.candidate : 'Prompt ' + report.candidate
+  return (
+    <section id="sandbox-output" class="board stack" tabIndex={-1} aria-label="Evaluation result">
+      <div class="spread output-links">
+        <button class="link" onClick={() => jump('setup')}>
+          <ArrowUp size={16} /> Back to setup
+        </button>
+        <button class="link" onClick={() => jump('rules')}>
+          <SlidersHorizontal size={16} /> Change scoring rules
+        </button>
+      </div>
+      {dirty && (
+        <Notice>
+          Inputs changed. These are the previous results. Run the evaluation again to update them.
+        </Notice>
+      )}
+      <Evidence
+        run={run}
+        report={report}
+        prior={prior}
+        categories
+        overview={(tools) => (
+          <>
+            <RunSummary
+              report={report}
+              run={run}
+              tools={tools}
+              context={dirty ? 'Previous result' : 'Evaluation result'}
+              title={title}
+              action={
+                saved && (
+                  <a class="link" href="#/dashboard">
+                    View dashboard <ArrowRight size={16} />
+                  </a>
+                )
+              }
+            >
+              <p class="weighted-result">
+                <strong>
+                  Weighted points · {prior && display(prior.metrics[0]) + ' → '}
+                  {display(report.metrics[0])}
+                </strong>
+                <span>
+                  {report.metrics[0].n} of {report.metrics[0].d} points · Minimum{' '}
+                  {report.settings.minimumWeighted}%
+                </span>
+              </p>
+              {!saved && (
+                <div class="stack">
+                  <small>
+                    Saving a custom run keeps its inputs, responses and reference text in this
+                    browser. Only save synthetic data.
+                  </small>
+                  <button class="secondary self" onClick={onSave}>
+                    Save custom run to dashboard
+                  </button>
+                </div>
+              )}
+            </RunSummary>
+            {prior && (
+              <section class="panel stack">
+                <h2>Compare the same cases</h2>
+                <Comparison before={prior} after={report} />
+                <p class="small">
+                  Weights affect the weighted score only. Each whole case still needs all eight
+                  checks.
+                </p>
+              </section>
+            )}
+            {earlier && (
+              <Notice>
+                The previous result used different cases, references or evidence sources. A direct
+                comparison would be misleading.
+              </Notice>
+            )}
+          </>
+        )}
+      />
+    </section>
+  )
+}
+
 function Scoring({ policy, edit }: { policy: Rules; edit: (p: Rules) => void }) {
   const maximum = policy.weights.reduce((a, b) => a + b, 0)
   return (
     <>
       <div class="spread">
-        <h2>Set the scoring rules</h2>
+        <h2>Scoring rules</h2>
         <button class="text-button" onClick={() => edit(defaults)}>
           Restore defaults
         </button>
@@ -94,7 +237,7 @@ function Scoring({ policy, edit }: { policy: Rules; edit: (p: Rules) => void }) 
   )
 }
 export function Sandbox() {
-  const { save } = useSession()
+  const { save, issue } = useSession()
   const [mode, setMode] = useState<Mode>('examples')
   const [candidate, setCandidate] = useState<Candidate>('B'),
     [baseline, setBase] = useState('A')
@@ -105,6 +248,7 @@ export function Sandbox() {
     [remove, askRemove] = useState(false)
   const [prompt, setPrompt] = useState(''),
     [message, notify] = useState('')
+  const [runError, setRunError] = useState(false)
   const [policy, setPolicy] = useState<Rules>(defaults)
   const [outcome, setOutcome] = useState<Outcome | null>(null),
     [dirty, mark] = useState(false)
@@ -115,6 +259,7 @@ export function Sandbox() {
   function dirtySettings() {
     mark(true)
     notify('')
+    setRunError(false)
   }
   function updateRows(data: LabRow[], position = 0) {
     setRows(data)
@@ -122,6 +267,7 @@ export function Sandbox() {
     setMode('custom')
     replace(null)
     dirtySettings()
+    jump('setup')
   }
   async function load(file: File) {
     try {
@@ -140,45 +286,53 @@ export function Sandbox() {
         mode !== 'custom' && baseline && baseline !== candidate
           ? runSandbox(builtin(mode, baseline as Candidate), policy)
           : undefined
-      const previous = outcome?.report
+      const previous = outcome?.run.report
       const prior = against ?? (previous && compatible(previous, report) ? previous : undefined)
-      if (!local) save(...(against ? [against, report] : [report]))
-      setOutcome({ report, prior, earlier: !!previous && !prior, custom: local, saved: !local })
+      const entry = local
+        ? makeRun(report)
+        : save(...(against ? [against, report] : [report])).at(-1)!
+      setOutcome({ run: entry, prior, earlier: !!previous && !prior, saved: !local })
       notify('')
+      setRunError(false)
       mark(false)
-      requestAnimationFrame(() => {
-        const el = document.getElementById('sandbox-output')
-        el?.focus({ preventScroll: true })
-        el?.scrollIntoView({ block: 'start' })
-      })
+      jump('output')
     } catch {
-      notify(
-        'The evaluator could not validate this run. Check inputs and weights. No new result was saved.',
-      )
+      setRunError(true)
     }
   }
   const copy = () => {
     if (rows === sample) updateRows(preview, index)
     else replace(preview)
   }
+
   return (
-    <div class="stack">
-      <div>
-        <div class="eyebrow">Independent practice</div>
-        <h1>
-          Sandbox<span>.</span>
-        </h1>
-      </div>
-      <p class="muted">
-        Try an evaluation outside the guided labs. Change the test cases, scoring weights or
-        thresholds and see what changes the verdict.
-      </p>
-      <section class="panel stack">
+    <div class="stack sandbox">
+      <div class="sandbox-heading">
         <div class="spread">
-          <h2>Choose your evidence</h2>
-          <span class="mono">{preview.length} cases</span>
+          <h1>
+            Sandbox<span>.</span>
+          </h1>
+          <span class="small inline">
+            <Database size={16} /> <span class="local-label">Local scoring ·</span> No model calls
+          </span>
         </div>
-        <div class="cols">
+        <p class="muted">
+          Compare fixed responses, change the rules or test your own synthetic cases.
+        </p>
+      </div>
+      <section
+        class="panel stack setup"
+        id="sandbox-setup"
+        aria-label="Evaluation setup"
+        tabIndex={-1}
+      >
+        <div class="spread">
+          <h2>Support ticket routing</h2>
+          <span class="mono">
+            {preview.length} {preview.length === 1 ? 'case' : 'cases'}
+          </span>
+        </div>
+        <div class="setup-inputs">
           <Select
             label="Output source"
             value={mode}
@@ -208,8 +362,24 @@ export function Sandbox() {
               }}
             />
           )}
+          {!local && (
+            <Select
+              label="Compare against"
+              options={[
+                ['', 'Last run if comparable'],
+                ...candidates
+                  .filter((c) => c !== candidate)
+                  .map((c) => [c, 'Prompt ' + c] as const),
+              ]}
+              value={baseline}
+              onValue={(v) => {
+                setBase(v)
+                dirtySettings()
+              }}
+            />
+          )}
         </div>
-        {local ? (
+        {local && (
           <>
             <div class="source">
               <strong>
@@ -237,221 +407,207 @@ export function Sandbox() {
               </button>
             </div>
             <Notice>
-              Keep this fictional. Custom data, prompt drafts and unsaved results stay in memory
-              until you leave this view. Export any work you want to keep.
+              Use fictional details only. Export cases or drafts before leaving this page.
             </Notice>
           </>
-        ) : (
-          <>
-            <div class="source">
-              <strong>
-                {b.model || 'Authored outputs'} · Prompt {candidate}
-              </strong>
-              <p>{b.prompt}</p>
-            </div>
-            <div class="cols">
-              <Select
-                label="Compare against"
-                options={[
-                  ['', 'Previous compatible run'],
-                  ...candidates
-                    .filter((c) => c !== candidate)
-                    .map((c) => [c, 'Prompt ' + c] as const),
-                ]}
-                value={baseline}
-                onValue={(v) => {
-                  setBase(v)
-                  dirtySettings()
-                }}
-              />
+        )}
+        <Thresholds policy={policy} count={preview.length} />
+        {runError && (
+          <Notice tone="bad">
+            The evaluator could not validate this run. Check inputs and weights. No new result was
+            saved.
+          </Notice>
+        )}
+        <div class="run-controls">
+          <button class="primary" disabled={!policy.weights.some(Boolean)} onClick={run}>
+            <Play size={18} /> Run evaluation
+          </button>
+          <small>
+            {local
+              ? 'Custom runs stay here until you choose to save.'
+              : issue
+                ? 'These results stay in memory only.'
+                : baseline
+                  ? 'Both results appear in Dashboard → My runs.'
+                  : 'The result appears in Dashboard → My runs.'}
+          </small>
+          <button class="link" onClick={() => jump('cases')}>
+            <FileText size={16} /> {local ? 'Case tools' : 'Inspect inputs'}
+          </button>
+          {outcome && (
+            <button class="link" onClick={() => jump('output')}>
+              {dirty ? 'Previous result' : 'Latest result'} <ArrowDown size={16} />
+            </button>
+          )}
+        </div>
+      </section>
+      <div class="sandbox-tools">
+        <section
+          class="panel stack"
+          id="sandbox-cases"
+          aria-label="Cases and prompts"
+          tabIndex={-1}
+        >
+          <h2>Cases and prompts</h2>
+          {!local && (
+            <>
               <Select
                 label="Inspect a case"
                 value={shown.id}
                 options={preview.map((r) => [r.id, r.id + ' · ' + r.input] as const)}
                 onValue={(v) => setIndex(preview.findIndex((r) => r.id === v))}
               />
-            </div>
-          </>
-        )}
-        <details>
-          <summary>
-            {shown.id} · Reference and response <ChevronDown />
-          </summary>
-          <div class="stack">
-            <p>{shown.input}</p>
-            <b>Expected codes</b>
-            <Code value={shown.expected} />
-            <b>Actual response</b>
-            <Code value={shown.raw || '(empty)'} />
-            {!local && (
-              <button class="secondary self" onClick={copy}>
-                Copy suite to my synthetic data
-              </button>
-            )}
-          </div>
-        </details>
-        <details>
-          <summary>
-            Import or export cases <ChevronDown />
-          </summary>
-          <div class="stack">
-            <p>
-              Download the current cases as an array or one JSON object per line. Import 1–50
-              synthetic rows up to 300 kB. The raw field is a response string, including
-              deliberately invalid responses. Each ID must be unique.
-            </p>
-            <div class="actions">
-              <label class="secondary file">
-                <Upload />
-                Import dataset
-                <input
-                  type="file"
-                  accept=".json,.jsonl,.ndjson"
-                  onChange={(e) => {
-                    const file = e.currentTarget.files?.[0]
-                    e.currentTarget.value = ''
-                    if (file) void load(file)
-                  }}
-                />
-              </label>
-              {[false, true].map((jsonl) => (
-                <button
-                  class="secondary"
-                  key={String(jsonl)}
-                  onClick={() =>
-                    download(
-                      'dispatch-cases.' + (jsonl ? 'jsonl' : 'json'),
-                      serialise(preview, jsonl),
-                      jsonl ? 'application/x-ndjson' : 'application/json',
-                    )
-                  }
-                >
-                  <Download />
-                  {jsonl ? 'JSONL cases' : 'JSON cases'}
-                </button>
-              ))}
-            </div>
-            <small>
-              Imported rows replace the editable sample only after you confirm. Source labels on
-              recordings do not transfer to editable copies.
-            </small>
-            <Code value={sample[0]} />
-          </div>
-        </details>
-        {message && <Notice tone="bad">{message}</Notice>}
-        <details>
-          <summary>
-            Draft a prompt for a future run <ChevronDown />
-          </summary>
-          <div class="stack">
-            <Notice>
-              No model is connected. This draft has no effect on saved responses or scores. To test
-              a new prompt, supply its actual responses as a separate dataset.
-            </Notice>
-            <label class="field">
-              Private draft
-              <textarea
-                rows={5}
-                maxLength={4000}
-                value={prompt}
-                onInput={(e) => setPrompt(e.currentTarget.value)}
-                placeholder="Write a prompt for a later experiment"
-              />
-            </label>
-            <div class="actions">
+              <details>
+                <summary>
+                  Read the prompts <ChevronDown />
+                </summary>
+                <div class="stack">
+                  <div class="source">
+                    <strong>
+                      {b.model || 'Authored outputs'} · Prompt {candidate}
+                    </strong>
+                    <p>{b.prompt}</p>
+                  </div>
+                  {baseline && (
+                    <div class="source">
+                      <strong>Baseline · Prompt {baseline}</strong>
+                      <p>{builtin(mode, baseline as Candidate).prompt}</p>
+                    </div>
+                  )}
+                </div>
+              </details>
+            </>
+          )}
+          <details>
+            <summary>
+              {shown.id} · Reference and response <ChevronDown />
+            </summary>
+            <div class="stack">
+              <p>{shown.input}</p>
+              <b>Expected codes</b>
+              <Code value={shown.expected} />
+              <b>Actual response</b>
+              <Code value={shown.raw || '(empty)'} />
               {!local && (
-                <button class="secondary" onClick={() => setPrompt(b.prompt)}>
-                  Use current prompt
+                <button class="secondary self" onClick={copy}>
+                  Copy suite to my synthetic data
                 </button>
               )}
-              <button
-                class="secondary"
-                disabled={!prompt.trim()}
-                onClick={() => download('draft-prompt.txt', prompt, 'text/plain;charset=utf-8')}
-              >
-                <Download />
-                Export draft
-              </button>
             </div>
-          </div>
-        </details>
-      </section>
-      <section class="panel stack">
-        <Scoring
-          policy={policy}
-          edit={(p) => {
-            setPolicy(p)
-            dirtySettings()
+          </details>
+          <details>
+            <summary>
+              Import or export cases <ChevronDown />
+            </summary>
+            <div class="stack">
+              <p>
+                Download the current cases as an array or one JSON object per line. Import 1–50
+                synthetic rows up to 300 kB. The raw field is a response string, including
+                deliberately invalid responses. Each ID must be unique.
+              </p>
+              <div class="actions">
+                <label class="secondary file">
+                  <Upload />
+                  Import dataset
+                  <input
+                    type="file"
+                    accept=".json,.jsonl,.ndjson"
+                    onChange={(e) => {
+                      const file = e.currentTarget.files?.[0]
+                      e.currentTarget.value = ''
+                      if (file) void load(file)
+                    }}
+                  />
+                </label>
+                {[false, true].map((jsonl) => (
+                  <button
+                    class="secondary"
+                    key={String(jsonl)}
+                    onClick={() =>
+                      download(
+                        'dispatch-cases.' + (jsonl ? 'jsonl' : 'json'),
+                        serialise(preview, jsonl),
+                        jsonl ? 'application/x-ndjson' : 'application/json',
+                      )
+                    }
+                  >
+                    <Download />
+                    {jsonl ? 'JSONL cases' : 'JSON cases'}
+                  </button>
+                ))}
+              </div>
+              <small>
+                Imported rows replace the editable sample only after you confirm. Source labels on
+                recordings do not transfer to editable copies.
+              </small>
+              <Code value={sample[0]} />
+            </div>
+          </details>
+          {message && <Notice tone="bad">{message}</Notice>}
+          <details>
+            <summary>
+              Draft a prompt for a future run <ChevronDown />
+            </summary>
+            <div class="stack">
+              <Notice>
+                No model is connected. This draft has no effect on saved responses or scores. To
+                test a new prompt, supply its actual responses as a separate dataset.
+              </Notice>
+              <label class="field">
+                Private draft
+                <textarea
+                  rows={5}
+                  maxLength={4000}
+                  value={prompt}
+                  onInput={(e) => setPrompt(e.currentTarget.value)}
+                  placeholder="Write a prompt for a later experiment"
+                />
+              </label>
+              <div class="actions">
+                {!local && (
+                  <button class="secondary" onClick={() => setPrompt(b.prompt)}>
+                    Use current prompt
+                  </button>
+                )}
+                <button
+                  class="secondary"
+                  disabled={!prompt.trim()}
+                  onClick={() => download('draft-prompt.txt', prompt, 'text/plain;charset=utf-8')}
+                >
+                  <Download />
+                  Export draft
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <button class="link self" onClick={() => jump('setup')}>
+            <ArrowUp size={16} /> Return to setup
+          </button>
+        </section>
+        <section class="panel stack" id="sandbox-rules" aria-label="Scoring rules" tabIndex={-1}>
+          <Scoring
+            policy={policy}
+            edit={(p) => {
+              setPolicy(p)
+              dirtySettings()
+            }}
+          />
+
+          <button class="link self" onClick={() => jump('setup')}>
+            <ArrowUp size={16} /> Review setup
+          </button>
+        </section>
+      </div>
+      {outcome && (
+        <OutcomeView
+          outcome={outcome}
+          dirty={dirty}
+          onSave={() => {
+            const [run] = save(outcome.run.report)
+            setOutcome({ ...outcome, run, saved: true })
           }}
         />
-        <div class="actions">
-          <button class="primary" disabled={!policy.weights.some(Boolean)} onClick={run}>
-            <Play />
-            Run evaluation
-          </button>
-          <small>
-            {local
-              ? 'Custom results stay here until saved.'
-              : 'Built-in runs are saved in the dashboard.'}
-          </small>
-        </div>
-      </section>
-      {outcome && (
-        <section id="sandbox-output" class="panel stack" tabIndex={-1}>
-          {dirty && (
-            <Notice>
-              Inputs changed. These are the previous results. Run the evaluation again to update
-              them.
-            </Notice>
-          )}
-          {outcome.prior && (
-            <>
-              <Comparison before={outcome.prior} after={outcome.report} />
-              <p>
-                Weighted points · {display(outcome.prior.metrics[0])} →{' '}
-                {display(outcome.report.metrics[0])}. Weights affect the weighted score only. The
-                case comparison always uses all eight checks.
-              </p>
-            </>
-          )}
-          {outcome.earlier && (
-            <Notice>
-              The previous result used different cases, references or evidence sources. A direct
-              comparison would be misleading.
-            </Notice>
-          )}
-          <Evidence
-            report={outcome.report}
-            prior={outcome.prior}
-            categories
-            key={
-              JSON.stringify(outcome.report.settings) +
-              outcome.report.candidate +
-              outcome.report.origin
-            }
-          />
-          {outcome.custom && !outcome.saved ? (
-            <>
-              <small>
-                Saving a custom run keeps its inputs, responses and reference text in this browser.
-                Only save synthetic data.
-              </small>
-              <button
-                class="secondary self"
-                onClick={() => {
-                  save(outcome.report)
-                  setOutcome({ ...outcome, saved: true })
-                }}
-              >
-                Save custom run to dashboard
-              </button>
-            </>
-          ) : (
-            <a class="link self" href="#/dashboard">
-              View dashboard <ArrowRight size={16} />
-            </a>
-          )}
-        </section>
       )}
       <Tech path="src/core/sandbox.ts" title="Weighted scoring and file format">
         For each passed check add its weight. Divide by total available points across the suite. An

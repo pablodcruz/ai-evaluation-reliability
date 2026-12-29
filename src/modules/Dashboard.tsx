@@ -6,14 +6,11 @@ import {
   ChartBar,
   History,
   CircleAlert,
-  CircleCheck,
-  CirclePause,
-  Download,
   ArrowUp,
   ArrowUpDown,
 } from 'lucide-preact'
 import { useSession } from '../platform/session'
-import { exportRun, readRun, makeRun, type Run } from '../platform/history'
+import { readRun, makeRun, type Run } from '../platform/history'
 import { compare, display, percent, type Report, type Metric } from '../core/results'
 import { compatible } from '../core/analysis'
 import { workedExamples } from '../core/examples'
@@ -21,7 +18,7 @@ import { Changes } from '../ui/Changes'
 import { Comparison, Evidence, explainable } from '../ui/evidence'
 import { Notice, Select } from '../ui/common'
 import { modules } from './index'
-import './dashboard.css'
+import { RunSummary } from '../ui/RunSummary'
 
 const time = (stamp: string) =>
   new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
@@ -160,11 +157,7 @@ export function Dashboard() {
     }
   }
   const view = current?.report
-  const target = view?.cases.filter((c) => (view.totals.critical ? c.critical : !c.pass)) ?? []
   const delta = base && view ? compare(base.report, view) : null
-  const blocked = view?.verdict === 'Block'
-  const advancing = view?.verdict === 'Advance'
-  const Icon = blocked ? CircleAlert : advancing ? CircleCheck : CirclePause
   return (
     <div class="stack board">
       <div class="spread board-title">
@@ -254,79 +247,33 @@ export function Dashboard() {
           prior={base?.report}
           run={current}
           categories
-          overview={({ headlines, inspect, showCases, viewSummary }) => (
+          overview={(tools) => (
             <>
-              <section class="panel stack run-summary" aria-label="Run summary">
-                <div class="spread summary-title">
-                  <div>
-                    <div class="eyebrow">{label(view.lab)}</div>
-                    <h2>{name(view)}</h2>
-                  </div>
-                  <button class="secondary" onClick={() => exportRun(current)}>
-                    <Download size={17} /> Export JSON
-                  </button>
-                </div>
-                <div class={'decision ' + (blocked ? 'blocked' : advancing ? 'advance' : 'review')}>
-                  <div role="status">
-                    <h3>
-                      <Icon size={21} /> {view.verdict}
-                    </h3>
-                    <p>{view.reason}</p>
-                  </div>
-                  <button
-                    class="primary"
-                    onClick={(e) => {
-                      if (target.length === 1) {
-                        e.currentTarget.focus({ preventScroll: true })
-                        inspect(target[0].id)
-                      } else
-                        showCases(
-                          view.totals.critical ? 'Critical' : target.length ? 'Failed' : 'All',
-                        )
-                    }}
-                  >
-                    {target.length === 1
-                      ? 'Inspect failure'
-                      : !target.length
-                        ? 'See all cases'
-                        : view.totals.critical
-                          ? 'Inspect critical cases'
-                          : 'Inspect failures'}
-                    <ArrowRight size={18} />
-                  </button>
-                </div>
-                {headlines}
-                <p class="small metric-hint">Choose a score to see its calculation and cases.</p>
-                <div class="spread run-basis">
-                  <p class="small">
-                    <strong>{view.origin}</strong> · {view.dataset} · {view.method}
-                    {view.model && ' · ' + view.model}
-                    {!example && !imported && ' · ' + caption(current)}
-                    {imported && ' · ' + time(current.time)}
-                  </p>
-                  {!imported && (
+              <RunSummary
+                title={name(view)}
+                context={label(view.lab)}
+                report={view}
+                tools={tools}
+                run={current}
+                stamp={imported ? time(current.time) : example ? undefined : caption(current)}
+                action={
+                  !imported && (
                     <a class="link" href={view.lab === 9 ? '#/sandbox' : '#/eval-' + view.lab}>
                       {example && !runs.length && view.lab === 1
                         ? 'Start with a pair of prompts'
                         : 'Open exercise'}{' '}
                       <ArrowRight size={16} />
                     </a>
-                  )}
-                </div>
-                {view.settings.review !== undefined && (
-                  <div class="source">
-                    <strong>Review · {String(view.settings.review)}</strong>
-                    {view.settings.decision && <p>Learner decision · {view.settings.decision}</p>}
-                  </div>
-                )}
-              </section>
+                  )
+                }
+              />
               {!imported && (
                 <section class="panel stack comparisons" aria-label="Compare runs">
                   {rows.length > 1 ? (
                     <div class="compare-grid">
                       <div class="stack">
                         <Trend rows={rows} current={current} open={open} />
-                        <button class="link self" onClick={viewSummary}>
+                        <button class="link self" onClick={tools.viewSummary}>
                           <ArrowUp size={16} /> View selected run
                         </button>
                       </div>
@@ -352,7 +299,7 @@ export function Dashboard() {
                               <button
                                 class="secondary"
                                 disabled={!delta.fixed.length}
-                                onClick={() => showCases('Fixed')}
+                                onClick={() => tools.showCases('Fixed')}
                               >
                                 {delta.fixed.length} fixed
                                 {delta.fixed.length > 0 && <ArrowRight size={16} />}
@@ -360,7 +307,7 @@ export function Dashboard() {
                               <button
                                 class="secondary"
                                 disabled={!delta.lost.length}
-                                onClick={() => showCases('New failures')}
+                                onClick={() => tools.showCases('New failures')}
                               >
                                 {delta.lost.length} new{' '}
                                 {delta.lost.length === 1 ? 'failure' : 'failures'}

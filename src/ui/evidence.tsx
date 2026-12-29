@@ -183,12 +183,12 @@ export function MetricValue({ m }: { m: Metric }) {
     </>
   )
 }
-type Overview = (tools: {
+export interface EvidenceTools {
   headlines: ComponentChildren
   inspect: (id: string) => void
   viewSummary: () => void
   showCases: (filter: 'All' | 'Critical' | 'Failed' | 'Fixed' | 'New failures') => void
-}) => ComponentChildren
+}
 
 export function Evidence({
   report,
@@ -209,7 +209,7 @@ export function Evidence({
   categories?: boolean
   initial?: string
   onInspect?: (id: string) => void
-  overview?: Overview
+  overview?: (tools: EvidenceTools) => ComponentChildren
 }) {
   const [filter, setFilter] = useState(initial)
   const [id, open] = useState(''),
@@ -221,13 +221,13 @@ export function Evidence({
   const term = search.trim().toLowerCase()
   // Keep the chart and baseline controls mounted when choosing another dashboard run.
   useLayoutEffect(() => {
-    if (run) {
+    if (overview) {
       setFilter('All')
       select(null)
       open('')
       setSearch('')
     }
-  }, [run, prior])
+  }, [run, prior, report])
   const delta = prior ? compare(prior, report) : null
   const metrics = explainable(report)
   const groups = categories ? failedChecks(report) : []

@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11c · Sandbox experiments
+
+- Start with the candidate, baseline, source, thresholds and run action. Show the minimum number of whole cases and weighted points before scoring. Compare both prompt texts and inspect individual inputs on demand.
+- Share the dashboard verdict and case inspector with the sandbox. Keep shortcuts between results, rules and setup. Distinguish a previous result from a new evaluation after a setting changes.
+- Retain the evaluated run ID and time in exports and keep custom cases out of history until explicitly saved. The dataset and scoring rules are unchanged.
+
 ## EVAL-11b · Dashboard decisions and case inspection
 
 - Put the verdict, supporting reason and three common measures before comparisons. Link directly to an individual failure, the relevant subset or the complete run. Keep the data source and personal history distinct.
