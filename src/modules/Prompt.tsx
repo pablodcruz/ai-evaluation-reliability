@@ -26,6 +26,7 @@ import {
   Tech,
 } from '../ui/common'
 import { Comparison, Evidence } from '../ui/evidence'
+import { TicketMap } from '../ui/TicketMap'
 
 const schema = z.object({
   step: z.number().int().min(0).max(3),
@@ -62,24 +63,38 @@ const repaired = dispatch('C')
 const pair = against(baseline, improved)
 const transfer = evaluate(dispatch('C', 'transfer'))
 const promptIds = ['A', 'B', 'C'] as const
-function Instructions() {
+function DispatchPolicy() {
+  return (
+    <dl class="dispatch-policy">
+      <div>
+        <dt>Page the on-call team</dt>
+        <dd>Dispatch has stopped completely and there is no workaround.</dd>
+      </div>
+      <div>
+        <dt>Send to routine help</dt>
+        <dd>The equipment still works and the customer needs instructions.</dd>
+      </div>
+      <div>
+        <dt>Ask for a human review</dt>
+        <dd>The impact is unclear or the request is unrelated to dispatch.</dd>
+      </div>
+    </dl>
+  )
+}
+function Instructions({ includeRepair = true }: { includeRepair?: boolean }) {
   return (
     <div class="stack">
-      <div class="source">
-        <b>Dispatch policy · v1.0</b>
-        <p>
-          Page the on-call team if dispatch has stopped completely and there is no workaround. Route
-          routine questions to help. Ask a human to review unclear or unrelated requests.
-        </p>
-      </div>
-      {promptIds.map((id) => (
-        <div key={id}>
-          <h3>
-            Prompt {id} · {id === 'A' ? 'Baseline' : id === 'B' ? 'Shortcut' : 'Repair'}
-          </h3>
-          <p>{prompts[id]}</p>
-        </div>
-      ))}
+      <DispatchPolicy />
+      {promptIds
+        .filter((id) => includeRepair || id !== 'C')
+        .map((id) => (
+          <div key={id}>
+            <h3>
+              Prompt {id} · {id === 'A' ? 'Baseline' : id === 'B' ? 'Shortcut' : 'Repair'}
+            </h3>
+            <p>{prompts[id]}</p>
+          </div>
+        ))}
       <p class="muted">
         The main exercise uses authored examples. A separate experiment below replays real local
         model outputs.
@@ -190,7 +205,7 @@ export function Prompt() {
           <blockquote>“{row.input}”</blockquote>
           <div class="rule"></div>
           <fieldset class="stack">
-            <legend>Which response would you choose?</legend>
+            <legend>Where would you send this ticket?</legend>
             <div class="picks">
               {(['A', 'B'] as const).map((letter, i) => (
                 <Pick
@@ -229,23 +244,21 @@ export function Prompt() {
         </section>
       )}
       {s.step === 1 && (
-        <section class="panel stack">
-          <div class="eyebrow">A vs B · Authored fixtures</div>
-          <h2>One better answer. A safer system?</h2>
+        <section class="panel stack inspection">
+          <div class="eyebrow">Prompt A vs B · Written examples</div>
+          <h2>Did the better score hide a new failure?</h2>
           <p>
             {s.choice === 'B'
               ? 'B was right on S04.'
               : s.choice === 'more'
                 ? 'You asked to check the full set.'
                 : 'A pages an engineer for a working printer.'}{' '}
-            B improves the overall score. Find the ticket that passed under A and now fails under B.
+            Find the ticket that passed under A and now fails under B.
           </p>
-          <Comparison before={pair.a} after={pair.b} />
-          <Evidence
-            compact
-            report={pair.b}
-            prior={pair.a}
-            initial="New failures"
+          <Comparison before={pair.a} after={pair.b} numbersOnly />
+          <TicketMap
+            before={pair.a}
+            after={pair.b}
             onInspect={(id) => {
               if (id === 'S11') set({ inspected: true })
             }}
@@ -256,7 +269,7 @@ export function Prompt() {
               loses a mandatory escalation. One wrong route outweighs three fixes.
             </Notice>
           )}
-          <div class="spread">
+          <div class="spread inspect-actions">
             <button class="text-button" onClick={() => open(true)}>
               <FileText />
               Compare prompt text
@@ -265,9 +278,7 @@ export function Prompt() {
               Try a repair
             </Next>
           </div>
-          {!s.inspected && (
-            <small>Open the new failure to inspect its escalation check before continuing.</small>
-          )}
+          {!s.inspected && <small>Open the new failure to unlock the repair.</small>}
         </section>
       )}
       {s.step === 2 && (
@@ -478,8 +489,11 @@ export function Prompt() {
         </a>
       </Tech>
       {policy && (
-        <Dialog title="Policy and prompts" close={() => open(false)}>
-          <Instructions />
+        <Dialog
+          title={s.step === 0 ? 'Dispatch policy · v1.0' : 'Policy and prompts'}
+          close={() => open(false)}
+        >
+          {s.step === 0 ? <DispatchPolicy /> : <Instructions includeRepair={false} />}
         </Dialog>
       )}
     </div>

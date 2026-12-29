@@ -60,6 +60,8 @@ A, B and C are [fixed instructions](../datasets/dispatch/prompts.json) with [aut
 
 **Replay a real model run** scores a separate [local experiment](data.md) with all 45 responses, prompt text and capture settings. Its figures differ from the paper exercise. A test of the evaluator should keep the hand-calculated result even when a real model behaves differently.
 
+In **Inspect**, use **Map** to find the new failure and compare it with a repair. A tick means both prompts passed. An upward arrow marks a fix. The warning triangle marks a new failure. Select any ticket to compare its reference and observed values. Choose **List** to read ticket text and filter by outcome. Opening the new failure unlocks **Try a repair**.
+
 ### Eight checks for each ticket
 
 | Check | Evidence required |

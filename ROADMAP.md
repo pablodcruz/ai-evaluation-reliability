@@ -2,7 +2,7 @@
 
 [Run the lab](README.md) · [Development record](CHANGELOG.md) · [Reproduce the checks](docs/testing.md) · [Integration plan](docs/integration.md)
 
-## State on 28 December 2026
+## State on 29 December 2026
 
 The existing public repository began empty. Its first branch, `development`, became the default. The branch contains a working static lab with eight activities, 19 worked dashboard examples, personal history, an editable sandbox, 77 local model observations, three workshop plans, offline distribution and decision exports. No hosted application, account, telemetry service or paid API is configured. The site and the lab develop independently.
 
@@ -34,6 +34,7 @@ Each listed implementation is on the development branch. The push was checked ag
 | EVAL-10g | Mobile failure inspector | [`824baff`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/824baff) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52265854773) |
 | EVAL-10h | Public workshop exercise, documentation and recovery | [`b4eb1e8`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/b4eb1e8) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52266631127) |
 | EVAL-10i | Contrast in dark document viewers | [`c6ce5f1`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/c6ce5f1) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52322590202) |
+| EVAL-10j | Inline preview navigation | [`4766c93`](https://github.com/pablodcruz/ai-evaluation-reliability/commit/4766c93) | [Passed](https://github.com/pablodcruz/ai-evaluation-reliability/actions/runs/52324108118) |
 
 The first EVAL-10a job timed out installing browsers. Its rerun passed. EVAL-10b failed in the browser stage. EVAL-10c added detailed reporting and identified enlarged claim buttons overflowing in Firefox. EVAL-10d corrected the layout without weakening the test. Subsequent runs passed through EVAL-10g. Local verification of EVAL-10g covered 68 Vitest tests, eight Python tests and 33 Chromium browser tests. Its GitHub run exercised the browser tests across Chromium, Firefox and WebKit. The documentation increment adds two Vitest checks and a browser journey against the public JSONL exercise.
 

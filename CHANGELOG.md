@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11a · Returning to an exercise and inspecting tickets
+
+- Keep the lab and workshop route when switching to the dashboard or sandbox. Keep workspace navigation visible when there is enough screen height, including after keyboard jumps to a new stage. Show the product name and progress on phones.
+- Separate the dispatch policy from the repair. A map of 15 buttons uses symbols, text and colour to show which tickets changed. The alternate list keeps the full inputs and filters. Both paths open the same evidence.
+- Use table headers for comparisons. Test switching views, inspecting by keyboard, returning to the workshop after a reload, reset and narrow layouts. The scoring and datasets are unchanged.
+
 ## EVAL-10j · Navigation in embedded offline previews
 
 - Keep exercise links inside the offline lab when a viewer inserts it as an inline document. Previously the browser could open the containing page and lose the learner’s work.

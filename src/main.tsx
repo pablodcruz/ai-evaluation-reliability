@@ -1,6 +1,7 @@
 import notices from '../THIRD-PARTY-NOTICES.txt?raw'
 import { render, Component, type ComponentChildren } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { z } from 'zod'
 import {
   BookOpen,
   ChartNoAxesCombined,
@@ -18,7 +19,7 @@ import {
   ArrowUpRight,
 } from 'lucide-preact'
 import { modules } from './modules'
-import { Provider, useSession } from './platform/session'
+import { Provider, useDraft, useSession } from './platform/session'
 import { Sandbox } from './modules/Sandbox'
 import { FlaskConical } from 'lucide-preact'
 import { Dashboard } from './modules/Dashboard'
@@ -31,6 +32,43 @@ import { labLink, routeInfo } from './content'
 import { Workshops } from './modules/Workshops'
 const path = () => location.hash
 const two = (n: number) => String(n).padStart(2, '0')
+const bookmark = z.object({ href: z.string().max(120) })
+// Rebuild the link from the catalogue. Never navigate to an untrusted stored URL.
+function useLearningLink(current: string) {
+  const [last, remember] = useDraft('lastLab', bookmark, { href: labLink(1) })
+  const { n, workshop } = routeInfo(last.href)
+  const previous = n ? labLink(n, workshop) : labLink(1)
+  useEffect(() => {
+    if (current && current !== previous) remember({ href: current })
+  }, [current])
+  return current || previous
+}
+
+// Reserve exactly the space used by the header, including when text wraps.
+// In short windows or at high zoom leave the full screen available for reading.
+function useHeader() {
+  const header = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const bar = header.current!
+    const root = document.documentElement
+    const measure = () => {
+      const height = bar.offsetHeight
+      const pin = height <= window.innerHeight / 5
+      bar.classList.toggle('pinned', pin)
+      root.style.setProperty('--header-height', (pin ? height : 0) + 'px')
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(bar)
+    window.addEventListener('resize', measure)
+    measure()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      root.style.removeProperty('--header-height')
+    }
+  }, [])
+  return header
+}
 function MenuList({ current, close }: { current: number; close?: () => void }) {
   const { completed, issue } = useSession()
   const { workshop } = routeInfo(location.hash)
@@ -101,14 +139,17 @@ function App() {
   const link = (num: number) => labLink(num, workshop)
   const m = modules[n - 1],
     Lab = m?.component
+  const learning = useLearningLink(m ? link(n) : '')
+  const header = useHeader()
+  function topOfPage() {
+    document.getElementById('main')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
   useEffect(() => {
     const update = () => {
       setRoute(path())
       setModal('')
-      requestAnimationFrame(() => {
-        document.getElementById('main')?.focus({ preventScroll: true })
-        window.scrollTo(0, 0)
-      })
+      requestAnimationFrame(topOfPage)
     }
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
@@ -137,11 +178,14 @@ function App() {
       >
         Skip to activity
       </a>
-      <header class="masthead">
+      <header class="masthead" ref={header}>
         <div class="mast-inner">
           <a class="brand" href="#/eval-1">
             <img src={import.meta.env.BASE_URL + 'mark.svg'} width="37" height="37" alt="" />
-            Training Partner
+            <span>
+              Training Partner
+              <span class="mobile-product">AI Evaluation &amp; Reliability Lab</span>
+            </span>
           </a>
           <span class="product">AI Evaluation &amp; Reliability Lab</span>
           <div class="top-tools">
@@ -157,8 +201,28 @@ function App() {
               <Settings2 />
             </button>
           </div>
-          <nav class="topnav" aria-label="Workspace">
-            <a href={link(n || 1)} aria-current={m ? 'page' : undefined}>
+          <nav
+            class="topnav"
+            aria-label="Workspace"
+            onClick={(e) => {
+              if (
+                e.target instanceof Element &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.shiftKey &&
+                !e.altKey &&
+                e.target.closest('a')?.getAttribute('href') === location.hash
+              ) {
+                e.preventDefault()
+                topOfPage()
+              }
+            }}
+          >
+            <a
+              href={learning}
+              aria-current={m ? 'page' : undefined}
+              title={m ? undefined : 'Return to ' + modules[routeInfo(learning).n - 1].name}
+            >
               <BookOpen />
               Learning lab
             </a>
@@ -178,9 +242,14 @@ function App() {
           <MenuList current={n} />
         </aside>
         <div class="workspace">
-          <button class="mobile-modules" onClick={() => setModal('Modules')}>
+          <button class="mobile-modules" onClick={() => setModal('Modules')} aria-haspopup="dialog">
             <Menu />
-            {m ? `${two(n)} · ${m.name}` : 'Learning path'}
+            <span>Learning path</span>
+            <span class="mobile-progress">
+              <progress value={completed.length} max={modules.length} aria-hidden="true" />
+              {completed.length}/{modules.length}
+              <span class="visually-hidden">complete{m && ', ' + two(n) + ' · ' + m.name}</span>
+            </span>
             <ChevronDown />
           </button>
           <main id="main" tabIndex={-1}>

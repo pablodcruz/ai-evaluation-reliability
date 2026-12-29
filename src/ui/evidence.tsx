@@ -378,46 +378,64 @@ export function Evidence({
     </div>
   )
 }
-export function Comparison({ before, after }: { before: Report; after: Report }) {
+export function Comparison({
+  before,
+  after,
+  numbersOnly = false,
+}: {
+  before: Report
+  after: Report
+  numbersOnly?: boolean
+}) {
   const d = compare(before, after)
   const a = before.totals,
     b = after.totals
   return (
     <div class="comparison">
-      <div class="pair-label">
-        <span>Same {a.total} cases</span>
-        <b>{before.candidate}</b>
-        <b>{after.candidate}</b>
-      </div>
-      <div>
-        <span>Checks passed</span>
-        <b>
-          {a.checks}/{a.possible} <small>{percent(a.checks, a.possible)}</small>
-        </b>
-        <b>
-          {b.checks}/{b.possible} <small>{percent(b.checks, b.possible)}</small>
-        </b>
-      </div>
-      <div>
-        <span>Whole cases</span>
-        <b>
-          {a.passed}/{a.total}
-        </b>
-        <b>
-          {b.passed}/{b.total}
-        </b>
-      </div>
-      <div>
-        <span>Critical failures</span>
-        <b class={a.critical ? 'risk' : ''}>{a.critical}</b>
-        <b class={b.critical ? 'risk' : ''}>{b.critical}</b>
-      </div>
-      <p>
-        <strong>{d.fixed.length}</strong> fixed · <strong>{d.lost.length}</strong> newly failing ·{' '}
-        {d.stable.length} still passing · {d.stuck.length} still failing
-      </p>
-      {d.newFailures.length > 0 && (
-        <p class="risk">Newly broken checks — {d.newFailures.join(', ')}</p>
+      <table aria-label="Comparison on the same cases">
+        <thead>
+          <tr class="pair-label">
+            <th scope="col">Same {a.total} cases</th>
+            <th scope="col">{before.candidate}</th>
+            <th scope="col">{after.candidate}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Checks passed</th>
+            <td>
+              {a.checks}/{a.possible} <small>{percent(a.checks, a.possible)}</small>
+            </td>
+            <td>
+              {b.checks}/{b.possible} <small>{percent(b.checks, b.possible)}</small>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Whole cases</th>
+            <td>
+              {a.passed}/{a.total}
+            </td>
+            <td>
+              {b.passed}/{b.total}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Critical failures</th>
+            <td class={a.critical ? 'risk' : ''}>{a.critical}</td>
+            <td class={b.critical ? 'risk' : ''}>{b.critical}</td>
+          </tr>
+        </tbody>
+      </table>
+      {!numbersOnly && (
+        <>
+          <p>
+            <strong>{d.fixed.length}</strong> fixed · <strong>{d.lost.length}</strong> newly failing
+            · {d.stable.length} still passing · {d.stuck.length} still failing
+          </p>
+          {d.newFailures.length > 0 && (
+            <p class="risk">Newly broken checks — {d.newFailures.join(', ')}</p>
+          )}
+        </>
       )}
     </div>
   )
