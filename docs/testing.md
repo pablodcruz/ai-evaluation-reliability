@@ -45,6 +45,16 @@ Automated accessibility scans use axe-core with WCAG A and AA tags through 2.2 o
 
 The [first decision on mobile](images/mobile.png) and [critical case inspector](images/mobile-inspect.png) are real Chromium captures at 390 × 844 CSS pixels. The screenshots in the README come from the production build. The print review was checked in Chromium with all five simulated builds on A4. A short opt-in rationale added a third page. Paper size, browser headers and note length can affect pagination.
 
+### Reviewing the learning journey
+
+Use a clean browser profile and a 390 × 844 CSS pixel viewport with the bundled font loaded. The following checks cover the first screen and the steps after a tap. They measure the layout and behaviour. Test comprehension separately with learners.
+
+1. Choose **I need more evidence** on the first ticket. Switch between the map and the list, inspect S11, then press Escape. Focus should return to the same ticket.
+2. Open **Dashboard → Worked examples** after the two runs. The Prompt B verdict, reason and **Inspect failure** button should be visible before scrolling. Return to **Learning lab** and check that the inspection stage was retained.
+3. Visit **Sandbox** and **Workshop guide**. Look for the primary action in the first viewport on each screen. For each workshop, check that print preview contains a group worksheet with no personal results.
+4. Try [retrieval](../tests/browser/retrieval.spec.ts) with a blank query and a deliberately incomplete answer key. Open a source by keyboard and check that switching the retrieval unit changes how many passages its inspector shows.
+5. In [the rubric](../tests/browser/rubric.spec.ts), remove the weight for clarity, then remove every weight. Check the displayed percentages, the accessible slider values and the disabled scoring action.
+
 ### Dark document viewers
 
 The lab has a single light palette. A viewer may paint the document black or change the default colours of form controls and dialogs. The [accessibility test](../tests/browser/accessibility.spec.ts) simulates a black page with a dark system preference, then checks the exercise, dashboard and case inspector. The [offline test](../tests/browser/distribution.spec.ts) also sets a white inherited text colour. Both should leave the lab readable. System forced colours remain a separate manual check.

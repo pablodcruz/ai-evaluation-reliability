@@ -28,7 +28,7 @@ No account, API key, inference service or paid call is needed. The initial depen
 ## Start with a decision
 
 1. Make a prediction on S04. Compare the same 15 tickets under two prompts.
-2. Open S11, find the failing escalation check and try a repair. Change the baseline before deciding whether the repair deserves a fresh test.
+2. Use the ticket map or list to find the new failure. Open S11, check the escalation decision and try a repair. Change the baseline before deciding whether the repair deserves a fresh test.
 3. Open **Dashboard → Worked examples**. Choose **Prompt B** and **Inspect failure**. Compare its critical case with Prompt C, then select a score to check its denominator. In **Comparable runs**, change the measure to compare complete tickets and individual checks.
 4. In **Sandbox**, vary the weights or thresholds. Load your own synthetic JSON or JSONL. Editing a draft prompt never creates a model response.
 
@@ -47,7 +47,9 @@ No account, API key, inference service or paid call is needed. The initial depen
 | 7 · Feedback loop | Which corrections deserve a permanent test? | [Review and sample versions](src/core/feedback.ts) |
 | 8 · Release readiness | Release, pilot, test, improve or block? | [Repeated attempts, cost and gates](src/core/release.ts) |
 
-The capstone requires a decision, two to four measures, a specific attempt, written reasoning and a monitoring, escalation and rollback plan. Download the detailed text record, print the review or reopen the JSON in the dashboard. **Workshop guide** includes three timed group sessions. **Help** includes an offline glossary.
+In the search lab, open the missed sources and challenge the answer key. In the rubric builder, change a weight and watch the share of every other criterion change. In the release review, compare three attempts at the same task before deciding whether to proceed.
+
+The capstone requires a decision, two to four measures, a specific attempt, written reasoning and a monitoring, escalation and rollback plan. Download the detailed text record, print the review or reopen the JSON in the dashboard. **Workshop guide** includes three timed sessions with printable group worksheets. **Help** includes an offline glossary.
 
 ## Where the numbers come from
 

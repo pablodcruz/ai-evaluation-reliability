@@ -53,6 +53,10 @@ Append the route to the local app address or choose the same plan from **Worksho
 - **15 min** · Grade independently before revealing votes. When reversing replies, map letters back to their original identities.
 - **10 min** · Name the disagreement that requires a person and give them the evidence they would need.
 
+For a short demonstration, keep question Q1 fixed and evaluate the default search. Open P1.1, then P2.1 under **Missed by search**. Which hub is correct today? Search for `from all depots` and enable the incomplete key. The first match is now P6.1. Ask the group to reconcile a current, relevant citation with a precision score of zero. Restore the full key and score the same result to isolate the effect of the evaluator.
+
+For a parallel experiment in the rubric builder, set Clarity to zero. Permission still has five points, but its share rises from 5% to 10% when the total falls to 50. Restore the initial weights, score all six cases and compare the decision for R3 with and without the veto. Ask which change actually enforces the policy.
+
 ### Run a release review · 60 minutes
 
 `#/workshops?workshop=release` · Engineers and product owners

@@ -12,9 +12,20 @@ import {
   type Settings,
 } from '../core/retrieval'
 import { useDraft, useSession } from '../platform/session'
-import { Next, Notice, Select, Tech, Reflection } from '../ui/common'
+import { focusSection, Next, Notice, Select, Tech, Reflection } from '../ui/common'
 import { Evidence } from '../ui/evidence'
 import { percent } from '../core/results'
+import { SourceReview } from '../ui/Sources'
+import './practice.css'
+
+// Keep the question itself above the controls and use short labels in narrow native menus.
+const topics: Record<string, string> = {
+  Q1: 'Urgent freight',
+  Q2: 'Cost approval',
+  Q3: 'Label size',
+  Q4: 'Repair time',
+  Q5: 'Freight refund',
+}
 
 const schema = z.object({
   q: z.int().min(0).max(4),
@@ -45,7 +56,8 @@ export function Retrieval() {
   const policy = sharedSettings.parse(config)
   const newPolicy = JSON.stringify(policy) !== JSON.stringify(s.suite)
   const prev = s.previous ? retrieve(s.q, s.previous) : null
-  const changed = s.last && JSON.stringify(s.last) !== JSON.stringify(settings.parse(config))
+  const changed =
+    !draft.trim() || (s.last && JSON.stringify(s.last) !== JSON.stringify(settings.parse(config)))
   const change = (v: Partial<Settings>) => set({ config: { ...config, ...v }, guess: '' })
   function run() {
     save(view.report)
@@ -56,121 +68,191 @@ export function Retrieval() {
       different: s.different || Boolean(changed),
       guess: '',
     })
+    focusSection(() => document.getElementById('diagnosis'))
   }
   return (
     <div class="stack">
-      <section class="panel stack">
+      <section class="panel stack search-panel" id="search-panel" tabIndex={-1}>
         <div class="spread">
           <div class="eyebrow">Retrieval-augmented generation</div>
           <small>Six documents · Offline search</small>
         </div>
         <h2>{question.text}</h2>
-        <Select
-          label="Evaluation question"
-          value={String(s.q)}
-          options={questions.map((q, i) => [String(i), q.id + ' · ' + q.text])}
-          onValue={(v) => {
-            const q = Number(v)
-            set({ q, config: defaults(q), last: null, previous: null, different: false, guess: '' })
-            setDraft(questions[q].text)
-          }}
-        />
-        <label class="field">
-          Search query{' '}
-          <span class="small">Rephrase the search. The original question stays fixed.</span>
-          <input
-            maxLength={200}
-            value={draft}
-            onInput={(e) => {
-              setDraft(e.currentTarget.value)
-              set({ guess: '' })
-            }}
-          />
-        </label>
-        <div class="actions">
-          <Select
-            label="Chunking"
-            value={config.whole ? 'whole' : 'passage'}
-            options={[
-              ['passage', 'One passage'],
-              ['whole', 'Whole document'],
-            ]}
-            onValue={(v) => change({ whole: v === 'whole' })}
-          />
-          <Select
-            label="Top results (k)"
-            value={String(config.k)}
-            options={['1', '2', '3', '4', '5', '6']}
-            onValue={(v) => change({ k: Number(v) })}
-          />
-          <Select
-            label="Versions"
-            value={config.current ? 'current' : 'all'}
-            options={[
-              ['all', 'All versions'],
-              ['current', 'Current only'],
-            ]}
-            onValue={(v) => change({ current: v === 'current' })}
-          />
-        </div>
-        <Select
-          label="Answer rule"
-          value={config.mode}
-          options={[
-            ['first', 'Quote the first result'],
-            ['careful', 'Require a current topic match'],
-            ['promise', 'Add an unsupported guarantee'],
-          ]}
-          onValue={(v) => change({ mode: v as Settings['mode'] })}
-        />
-        {s.q === 0 && (
-          <label class="inline">
-            <input
-              type="checkbox"
-              checked={config.oldKey}
-              onChange={(e) => change({ oldKey: e.currentTarget.checked })}
-            />{' '}
-            Test an incomplete answer key that omits the north hub guide
-          </label>
-        )}
-        <div class="spread">
-          <strong class="inline">
-            <SlidersHorizontal />
-            Search preview
-          </strong>
-          <span class="mono">{view.ranked.length} returned</span>
-        </div>
-        {view.ranked.map((r, i) => (
-          <div class="source" key={r.id}>
-            <div class="spread">
-              <b>
-                {i + 1}. {r.id} · {r.title}
-              </b>
-              <span class={r.current ? 'ok' : 'risk'}>{r.current ? 'Current' : 'Retired'}</span>
+        <div class="search-layout">
+          <div class="stack search-inputs">
+            <Select
+              label="Evaluation question"
+              value={String(s.q)}
+              options={questions.map((q, i) => [
+                String(i),
+                q.id + ' · ' + (topics[q.id] ?? q.text),
+              ])}
+              onValue={(v) => {
+                const q = Number(v)
+                set({
+                  q,
+                  config: defaults(q),
+                  last: null,
+                  previous: null,
+                  different: false,
+                  guess: '',
+                })
+                setDraft(questions[q].text)
+              }}
+            />
+            <label class="field">
+              Search query{' '}
+              <span class="small">Rephrase the search. The original question stays fixed.</span>
+              <textarea
+                rows={2}
+                maxLength={200}
+                value={draft}
+                onInput={(e) => {
+                  setDraft(e.currentTarget.value)
+                  set({ guess: '' })
+                }}
+              />
+            </label>
+            <button
+              class="link search-jump"
+              onClick={() => focusSection(() => document.getElementById('search-preview'))}
+            >
+              Go to search preview
+            </button>
+            <div class="search-selects">
+              <Select
+                label="Chunking"
+                value={config.whole ? 'whole' : 'passage'}
+                options={[
+                  ['passage', 'One passage'],
+                  ['whole', 'Whole document'],
+                ]}
+                onValue={(v) => change({ whole: v === 'whole' })}
+              />
+              <Select
+                label="Top results (k)"
+                value={String(config.k)}
+                options={['1', '2', '3', '4', '5', '6']}
+                onValue={(v) => change({ k: Number(v) })}
+              />
+              <Select
+                label="Versions"
+                value={config.current ? 'current' : 'all'}
+                options={[
+                  ['all', 'All versions'],
+                  ['current', 'Current only'],
+                ]}
+                onValue={(v) => change({ current: v === 'current' })}
+              />
             </div>
-            {r.passages.map((p) => (
-              <p key={p.id}>{p.sentence}</p>
-            ))}
-            <small>
-              Matched terms ({r.score}) · {r.matches.join(', ')}
-            </small>
+            <Select
+              label="Answer rule"
+              value={config.mode}
+              options={[
+                ['first', 'Quote the first result'],
+                ['careful', 'Require a current topic match'],
+                ['promise', 'Add an unsupported guarantee'],
+              ]}
+              onValue={(v) => change({ mode: v as Settings['mode'] })}
+            />
+            {s.q === 0 && (
+              <label class="key-test">
+                <input
+                  type="checkbox"
+                  checked={config.oldKey}
+                  onChange={(e) => change({ oldKey: e.currentTarget.checked })}
+                />{' '}
+                Test an incomplete answer key that omits the north hub guide
+              </label>
+            )}
           </div>
-        ))}
-        {!view.ranked.length && <Notice>No matching terms. Try a shorter query.</Notice>}
-        <div class="well">
-          <div class="small-label">Local rule output</div>
-          <p class="lead">{view.answer}</p>
+          <section
+            class="stack search-preview"
+            id="search-preview"
+            tabIndex={-1}
+            aria-label="Search preview"
+          >
+            <div class="spread">
+              <strong class="inline">
+                <SlidersHorizontal />
+                Search preview
+              </strong>
+              <span class="mono" aria-live="polite">
+                {draft.trim() ? view.ranked.length : 0} returned
+              </span>
+            </div>
+            <button
+              class="link search-jump"
+              onClick={() => focusSection(() => document.getElementById('search-panel'))}
+            >
+              Back to search settings
+            </button>
+            {!draft.trim() ? (
+              <div class="stack">
+                <Notice>Enter search words to preview the results.</Notice>
+                <button class="secondary" onClick={() => setDraft(question.text)}>
+                  Use the original question
+                </button>
+              </div>
+            ) : (
+              <>
+                {view.ranked.map((r, i) => (
+                  <details class="ranked-source" key={r.id} open={i === 0}>
+                    <summary>
+                      <span>
+                        {i + 1}. {r.id} · {r.title}
+                        <span class={r.current ? 'ok' : 'risk'}>
+                          {' '}
+                          · {r.current ? 'Current' : 'Retired'}
+                        </span>
+                      </span>
+                      <ChevronDown />
+                    </summary>
+                    {r.passages.map((p) => (
+                      <p key={p.id}>{p.sentence}</p>
+                    ))}
+                    <small>
+                      Matched terms ({r.score}) · {r.matches.join(', ')}
+                    </small>
+                  </details>
+                ))}
+                {!view.ranked.length && <Notice>No matching terms. Try a shorter query.</Notice>}
+                <div class="well">
+                  <div class="small-label">Local rule output</div>
+                  <p class="lead">{view.answer}</p>
+                </div>
+                <Next onClick={run} disabled={!draft.trim() || (!!last && !changed)}>
+                  {last ? 'Evaluate changes' : 'Evaluate search'}
+                </Next>
+                {last &&
+                  (changed ? (
+                    <small>
+                      The settings changed. Run the evaluation to save the current preview.
+                    </small>
+                  ) : (
+                    <button
+                      class="link self"
+                      onClick={() => focusSection(() => document.getElementById('diagnosis'))}
+                    >
+                      View last evaluation
+                    </button>
+                  ))}
+              </>
+            )}
+          </section>
         </div>
-        <Next onClick={run} disabled={!draft.trim() || (!!last && !changed)}>
-          {last ? 'Evaluate changes' : 'Evaluate search'}
-        </Next>
-        {last && changed && (
-          <small>The settings changed. Run the evaluation to save the current preview.</small>
-        )}
       </section>
       {last && !changed && (
-        <section class="panel stack">
-          <div class="eyebrow">Last evaluation</div>
+        <section id="diagnosis" class="panel stack" tabIndex={-1}>
+          <div class="spread">
+            <div class="eyebrow">Last evaluation</div>
+            <button
+              class="link"
+              onClick={() => focusSection(() => document.getElementById('search-panel'))}
+            >
+              Adjust search
+            </button>
+          </div>
           <h2>Where does the evidence break down?</h2>
           {prev && (
             <div class="source">
@@ -188,10 +270,10 @@ export function Retrieval() {
               )}
             </div>
           )}
-          <p>
-            Reference chunks · {view.gold.join(', ') || 'None expected'}. Retrieved relevant chunks
-            · {view.hits.map((c) => c.id).join(', ') || 'None'}.
-          </p>
+          <div class="well">
+            <div class="small-label">Answer under review</div>
+            <p>{last.answer}</p>
+          </div>
           <div class="cols">
             <div class="source">
               <b>Precision · {percent(view.hits.length, view.ranked.length)}</b>
@@ -206,6 +288,8 @@ export function Retrieval() {
               </p>
             </div>
           </div>
+          <SourceReview view={last} />
+          <h3>Which diagnosis fits these results?</h3>
           <div class="actions">
             {['Retrieval failure', 'Answer failure', 'Evaluation failure', 'Checks met'].map(
               (label) => (
@@ -271,11 +355,7 @@ export function Retrieval() {
               onClick={() => {
                 save(evaluateLibrary(policy))
                 set({ suite: policy })
-                requestAnimationFrame(() => {
-                  const el = document.getElementById('batch')
-                  el?.focus()
-                  el?.scrollIntoView({ block: 'start' })
-                })
+                focusSection(() => document.getElementById('batch'))
               }}
             >
               Evaluate five questions

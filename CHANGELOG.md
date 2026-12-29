@@ -2,6 +2,13 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11f · Inspect the search and the rubric
+
+- Put search settings beside a live preview of the local calculation. Keep the full question visible, give each question a short menu label and clear stale evidence while the search is blank.
+- Open any returned or missed source after scoring. Check its rank, version, cited passage and relationship to the selected answer key. Inspect the whole document when the retrieval unit changes.
+- Put the development sample beside the rubric. Show each criterion’s share of the available points in words and as a proportional bar. Provide keyboard shortcuts between sections on narrow layouts and explain when the reserved sample is available.
+- Refresh the four example screenshots. Add browser checks for an incomplete key, an empty relevance set, passage and document inspection, keyboard focus and a zero-weight rubric. All scoring rules, saved progress formats and datasets remain unchanged.
+
 ## EVAL-11e · Follow the selected workshop
 
 - Show durations and session actions before the agenda. Add a printable group worksheet for each plan with discussion prompts and space for evidence. Keep personal progress and results off the worksheet.
