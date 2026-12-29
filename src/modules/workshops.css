@@ -4,7 +4,7 @@
 .guide h1 {
   font-size: clamp(2rem, 4vw, 3.25rem);
 }
-.guide h1 + p,
+.guide .tool-title + p,
 .plan-intro p {
   margin-top: 0.55rem;
 }

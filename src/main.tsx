@@ -25,7 +25,7 @@ import { FlaskConical } from 'lucide-preact'
 import { Dashboard } from './modules/Dashboard'
 import { Dialog, Notice, focusDebrief, repo } from './ui/common'
 import { Glossary } from './ui/Glossary'
-import { Sculpture } from './ui/Sculpture'
+import { MotionSetting, Sculpture } from './ui/Sculpture'
 import './style.css'
 
 import { labLink, routeInfo } from './content'
@@ -282,7 +282,7 @@ function App() {
                       </h1>
                       <p>{m.summary}</p>
                     </div>
-                    <Sculpture variant={n} />
+                    <Sculpture form={m.form} />
                   </div>
                   {workshop && (
                     <div class="session-task">
@@ -390,6 +390,7 @@ function App() {
             </>
           ) : modal === 'Settings' ? (
             <>
+              <MotionSetting />
               <p>
                 Progress is specific to this browser and site. Your last 50 runs are kept locally
                 when storage is available.

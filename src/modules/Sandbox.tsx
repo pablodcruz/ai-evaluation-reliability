@@ -33,6 +33,7 @@ import { Code, Dialog, focusSection, Notice, Select, Tech } from '../ui/common'
 import { Comparison, Evidence } from '../ui/evidence'
 import { CaseEditor } from './CaseEditor'
 import { RunSummary } from '../ui/RunSummary'
+import { Sculpture } from '../ui/Sculpture'
 import './sandbox.css'
 
 type Mode = 'examples' | 'capture' | 'custom'
@@ -309,9 +310,12 @@ export function Sandbox() {
     <div class="stack sandbox">
       <div class="sandbox-heading">
         <div class="spread">
-          <h1>
-            Sandbox<span>.</span>
-          </h1>
+          <div class="tool-title">
+            <h1>
+              Sandbox<span>.</span>
+            </h1>
+            <Sculpture form="sandbox" />
+          </div>
           <span class="small inline">
             <Database size={16} /> <span class="local-label">Local scoring ·</span> No model calls
           </span>

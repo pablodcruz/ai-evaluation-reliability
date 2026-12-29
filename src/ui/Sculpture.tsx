@@ -1,80 +1,109 @@
-import { useEffect, useRef } from 'preact/hooks'
+import { Pause, Play } from 'lucide-preact'
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { z } from 'zod'
+import { useDraft } from '../platform/session'
+import type { Form } from './forms'
+import { paint } from './paint'
 
-// Project a static family of ribbed 3-D curves into the lab header.
-// Every ring is normal to its path. Sort by depth for the crossing.
-export function Sculpture({ variant }: { variant: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const g = ref.current?.getContext('2d')
-    if (!g) return
-    const tau = Math.PI * 2
-    const { sin, cos } = Math
-    const point = (t: number) => {
-      const x = 94 * sin(t),
-        y = 37 * sin(2 * t + variant * 0.12 - 0.12),
-        z = 47 * cos(t)
-      return [x * 0.974 + y * 0.225, y * 0.974 - x * 0.225, z]
+const setting = z.object({ paused: z.boolean() })
+const cycleMs = 18_000
+
+function useMotion() {
+  const [{ paused }, set] = useDraft('motion', setting, { paused: false })
+  const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)'), [])
+  const [reduced, setReduced] = useState(reducedMotion.matches)
+  useLayoutEffect(() => {
+    const refresh = () => setReduced(reducedMotion.matches)
+    reducedMotion.addEventListener('change', refresh)
+    return () => reducedMotion.removeEventListener('change', refresh)
+  }, [reducedMotion])
+  return { paused, reduced, toggle: () => set({ paused: !paused }) }
+}
+
+export function MotionSetting() {
+  const { paused, reduced, toggle } = useMotion()
+  return reduced ? (
+    <p>Header animations are off because your device requests reduced motion.</p>
+  ) : (
+    <div>
+      <label class="inline motion-setting">
+        <input type="checkbox" checked={!paused} onChange={toggle} />
+        Animate header illustrations
+      </label>
+      <p class="small">You can also tap any orange illustration to pause or resume them all.</p>
+    </div>
+  )
+}
+
+export function Sculpture({ form }: { form: Form }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const elapsed = useRef(0)
+  const [available, setAvailable] = useState(true)
+  const { paused, reduced, toggle } = useMotion()
+  const action = paused ? 'Resume header animations' : 'Pause header animations'
+  useLayoutEffect(() => {
+    const node = canvas.current
+    if (!node) return
+    const ctx = node.getContext('2d')
+    if (!ctx) {
+      setAvailable(false)
+      return
     }
-    const count = 172
-    g.setTransform(4, 0, 0, 4, 560, 352)
-    g.clearRect(-140, -88, 280, 176)
-    for (const {
-      p: [x, y, z],
-      t,
-    } of Array.from({ length: count }, (_, i) => ({
-      p: point((tau * i) / count),
-      t: (tau * i) / count,
-    })).sort((a, b) => a.p[2] - b.p[2])) {
-      const [u, v, w] = point(t + 0.001)
-      const angle = Math.atan2(v - y, u - x)
-      const radius = 25 + 2.8 * cos(3 * t + variant)
-      const depth = Math.abs(w - z) / Math.hypot(u - x, v - y, w - z)
-      g.save()
-      g.translate(x, y)
-      g.rotate(angle)
-      g.scale(0.16 + 0.84 * depth, 1)
-      const tilt = Math.cos(angle)
-      const light = g.createLinearGradient(
-        -radius * sin(angle),
-        -radius * tilt,
-        radius * sin(angle),
-        radius * tilt,
-      )
-      const shade = Math.min(
-        1,
-        Math.max(0.32, 0.9 + z / 220 - 0.43 * Math.exp(-(x * x + y * y) / 600) * (z < 0 ? 1 : 0)),
-      )
-      for (const [pos, r, green, b] of [
-        [0, 247, 56, 0],
-        [0.24, 255, 113, 35],
-        [0.41, 255, 84, 12],
-        [0.68, 247, 53, 2],
-        [0.89, 185, 37, 2],
-        [1, 79, 18, 4],
-      ]) {
-        light.addColorStop(
-          pos,
-          `rgb(${Math.round(r * shade)} ${Math.round(green * shade)} ${Math.round(b * shade)})`,
-        )
+
+    // Use the visible time only. Pausing, scrolling away or switching tabs freezes this pose.
+    const draw = () => paint(ctx, form, (elapsed.current / cycleMs) * 2 * Math.PI)
+    const resize = () => {
+      const width = Math.min(840, node.clientWidth * 3)
+      if (!width || node.width === width) return
+      node.width = width
+      node.height = Math.round((width * 176) / 280)
+      draw()
+    }
+    const size = new ResizeObserver(resize)
+    size.observe(node)
+    resize()
+    if (paused || reduced) return () => size.disconnect()
+
+    let visible = false
+    let frame = 0
+    let last = 0
+    const tick = (time: number) => {
+      if (time - last >= 1000 / 24) {
+        elapsed.current = (elapsed.current + Math.min(100, time - last)) % cycleMs
+        last = time
+        draw()
       }
-      g.fillStyle = light
-      g.beginPath()
-      g.arc(0, 0, radius, 0, tau)
-      g.fill()
-      g.lineWidth = 0.85
-      g.strokeStyle = 'rgba(100,19,0,.65)'
-      g.stroke()
-      g.beginPath()
-      g.arc(0, 0, radius - 0.97, -Math.PI - angle, -angle)
-      g.strokeStyle = 'rgba(255,195,114,.70)'
-      g.lineWidth = 0.8
-      g.stroke()
-      g.restore()
+      frame = requestAnimationFrame(tick)
     }
-  }, [variant])
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      if (visible && node.isConnected && !document.hidden) {
+        last = performance.now()
+        frame = requestAnimationFrame(tick)
+      }
+    }
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    view.observe(node)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      cancelAnimationFrame(frame)
+      size.disconnect()
+      view.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [form, paused, reduced])
+  if (!available) return null
   return (
-    <div class="sculpture" aria-hidden="true">
-      <canvas ref={ref} width="1120" height="704" />
+    <div class="sculpture" data-form={form}>
+      <canvas ref={canvas} aria-hidden="true" width="280" height="176" />
+      {!reduced && (
+        <button type="button" onClick={toggle} aria-label={action} title={action}>
+          {paused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
+      )}
     </div>
   )
 }

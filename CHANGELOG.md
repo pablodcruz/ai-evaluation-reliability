@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-12 · A distinct illustration for each destination
+
+- Keep the orange figure eight for prompt comparison. Give the other seven lessons, Dashboard, Sandbox and Workshop guide their own three-dimensional shapes. Each moves gently over an 18-second loop.
+- Pause or resume across the lab from any illustration or Settings. Respect changes to the device’s reduced-motion preference. Stop drawing off screen and in hidden tabs.
+- Check the geometry, rendered shapes, keyboard and touch controls, local preference and operation without a canvas. Refresh the desktop and phone screenshots. The teaching data, evaluators and report format are unchanged.
+
 ## EVAL-11f · Inspect the search and the rubric
 
 - Put search settings beside a live preview of the local calculation. Keep the full question visible, give each question a short menu label and clear stale evidence while the search is blank.

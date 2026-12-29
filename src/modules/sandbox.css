@@ -206,10 +206,12 @@
     gap: 0.4rem;
   }
 }
-@container sandbox (width < 21rem) {
+@container sandbox (width < 26rem) {
   .sandbox-heading .local-label {
     display: none;
   }
+}
+@container sandbox (width < 21rem) {
   .sandbox .setup h2 {
     font-size: 1.12rem;
   }

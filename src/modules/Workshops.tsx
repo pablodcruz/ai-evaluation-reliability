@@ -12,6 +12,7 @@ import { download } from '../platform/history'
 import { useSession } from '../platform/session'
 import { repo } from '../ui/common'
 import { Worksheet } from '../ui/Worksheet'
+import { Sculpture } from '../ui/Sculpture'
 import './workshops.css'
 
 export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
@@ -21,9 +22,12 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
   return (
     <div class="stack guide">
       <div>
-        <h1>
-          Workshop guide<span>.</span>
-        </h1>
+        <div class="tool-title">
+          <h1>
+            Workshop guide<span>.</span>
+          </h1>
+          <Sculpture form="workshop" />
+        </div>
         <p class="muted">
           Choose a session for your group. Each includes three exercises and a debrief.
         </p>

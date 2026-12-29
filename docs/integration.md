@@ -35,7 +35,9 @@ Prefer direct navigation for full-length activities. For a short embedded demons
 
 ## Visual and accessibility contract
 
-Use DM Sans, warm paper, charcoal text, fine dividers and orange for selected actions. The core tokens live in [the stylesheet](../src/style.css). The original loop illustrations are decorative. Text and numerical values carry all the evidence. Keep focus rings, contrast, status text, reduced motion and keyboard order intact when adapting the shell. Preserve the single-column reading sequence, large touch controls and scrollable inspector at 320 CSS pixels. Provide a single clear route back to the workshop.
+Use DM Sans, warm paper, charcoal text, fine dividers and orange for selected actions. The core tokens live in [the stylesheet](../src/style.css). Keep focus rings, contrast, status text and keyboard order intact when adapting the shell. Preserve the single-column reading sequence, large touch controls and scrollable inspector at 320 CSS pixels. Provide a single clear route back to the workshop.
+
+The [header illustrations](../src/ui/Sculpture.tsx) identify destinations. Their motion carries no data, including the wave beside Dashboard. Keep each title in text and preserve the pause control and reduced-motion behaviour. For a still workshop display, turn off **Animate header illustrations** in Settings on the presenting browser.
 
 ## State and release checks
 

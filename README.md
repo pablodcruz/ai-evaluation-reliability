@@ -25,6 +25,8 @@ Open **`dist/AI-Evaluation-Lab.html`** in a modern browser. The file includes th
 
 No account, API key, inference service or paid call is needed. The initial dependency installation uses the network. Links to source material open GitHub only when followed. The lab keeps progress and up to 50 runs in the current browser when storage is available. Use synthetic data only. Export evidence before moving device, changing origin or choosing **Settings → Reset progress**.
 
+For a still workspace, tap any orange header illustration or turn off **Settings → Animate header illustrations**. The choice applies across the lab. A device preference for reduced motion keeps all eleven illustrations still.
+
 ## Start with a decision
 
 1. Make a prediction on S04. Compare the same 15 tickets under two prompts.

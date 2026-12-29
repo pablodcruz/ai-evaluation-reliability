@@ -18,13 +18,13 @@ import { Agent } from './Agent'
 import { Feedback } from './Feedback'
 import { Release } from './Release'
 const activities = [
-  { component: Prompt, icon: GitCompareArrows },
-  { component: Grounding, icon: FileCheck2 },
-  { component: Retrieval, icon: Files },
-  { component: Rubric, icon: ListChecks },
-  { component: Judge, icon: Scale },
-  { component: Agent, icon: Workflow },
-  { component: Feedback, icon: MessagesSquare },
-  { component: Release, icon: ShieldCheck },
-]
+  { component: Prompt, icon: GitCompareArrows, form: 'comparison' },
+  { component: Grounding, icon: FileCheck2, form: 'grounding' },
+  { component: Retrieval, icon: Files, form: 'retrieval' },
+  { component: Rubric, icon: ListChecks, form: 'rubric' },
+  { component: Judge, icon: Scale, form: 'judges' },
+  { component: Agent, icon: Workflow, form: 'agents' },
+  { component: Feedback, icon: MessagesSquare, form: 'feedback' },
+  { component: Release, icon: ShieldCheck, form: 'release' },
+] as const
 export const modules = labs.map((lab, i) => ({ ...lab, ...activities[i] }))

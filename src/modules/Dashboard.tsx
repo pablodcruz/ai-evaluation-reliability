@@ -19,6 +19,7 @@ import { Comparison, Evidence, explainable } from '../ui/evidence'
 import { Notice, Select } from '../ui/common'
 import { modules } from './index'
 import { RunSummary } from '../ui/RunSummary'
+import { Sculpture } from '../ui/Sculpture'
 
 const time = (stamp: string) =>
   new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
@@ -161,10 +162,11 @@ export function Dashboard() {
   return (
     <div class="stack board">
       <div class="spread board-title">
-        <div>
+        <div class="tool-title">
           <h1>
             Dashboard<span>.</span>
           </h1>
+          <Sculpture form="dashboard" />
         </div>
         <label class="secondary file">
           <Upload />

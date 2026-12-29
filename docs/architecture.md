@@ -29,6 +29,12 @@ dist/             Generated locally by npm run build, excluded from Git
 
 The flow is **activity → evaluator → report → run → dashboard or file**. An evaluator takes validated values and returns data. It never manipulates the DOM or fetches observations. Activities own the order of learner decisions. The evaluator still owns the verdict when the same settings are replayed from a file.
 
+### Header illustrations
+
+Each [lesson](../src/modules/index.ts) selects a named [curve](../src/ui/forms.ts). Dashboard, Sandbox and Workshop guide select theirs directly. The [renderer](../src/ui/paint.ts) projects the ribs onto a local canvas and shades them in depth order. No images, model requests or animation libraries are required.
+
+[Sculpture](../src/ui/Sculpture.tsx) advances the pose only while visible and limits drawing to 24 frames per second. Animation time stays outside application state. A pause changes the local `motion` draft, which resets with progress and stays out of reports. The device’s reduced-motion preference takes precedence. If a viewer cannot supply a drawing context, the exercise remains available.
+
 ## Contract
 
 The [result definitions](../src/core/results.ts) and [history format](../src/platform/history.ts) are executable TypeScript schemas. Domain-specific examples keep their own natural shape until evaluated.
