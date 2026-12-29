@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11d · Make repeat reliability visible
+
+- Group the 36 simulated attempts by task. Show failures beside the other attempts on that task. Inspect the reply, time, cost, checks and raw log, or switch to measures for a complete case list.
+- Carry the selected attempt into the decision record. Show progress against its seven required parts, with a button to jump to the next unfinished field. Keep a complete record separate from the release judgement.
+- Verify the privacy breach against the simulated observation, case selection, focus, calculations and the original print and export journey. No pass rules or evidence changed.
+
 ## EVAL-11c · Sandbox experiments
 
 - Start with the candidate, baseline, source, thresholds and run action. Show the minimum number of whole cases and weighted points before scoring. Compare both prompt texts and inspect individual inputs on demand.

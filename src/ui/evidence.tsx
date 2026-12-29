@@ -216,6 +216,7 @@ export function Evidence({
     [selected, select] = useState<number | null>(null)
   const summary = useRef<HTMLDivElement>(null)
   const results = useRef<HTMLDivElement>(null)
+  const navigable = !!overview || inspectOnly
   const searchBox = useRef<HTMLInputElement>(null)
   const [search, setSearch] = useState('')
   const term = search.trim().toLowerCase()
@@ -257,7 +258,7 @@ export function Evidence({
     setSearch('')
     select(selected === index ? null : index)
     setFilter('All')
-    if (overview) focusSection(() => results.current)
+    if (navigable) focusSection(() => results.current)
   }
   function metricButton(m: Metric, i: number) {
     return (
@@ -324,7 +325,11 @@ export function Evidence({
         {!compact && (
           <>
             {(!overview || metrics.length > 3) && (
-              <div class="metrics">
+              <div
+                class="metrics"
+                ref={inspectOnly ? summary : undefined}
+                tabIndex={inspectOnly ? -1 : undefined}
+              >
                 {metrics.map((m, i) => (!overview || i >= 3) && metricButton(m, i))}
               </div>
             )}
@@ -350,18 +355,18 @@ export function Evidence({
             )}
           </>
         )}
-        <div class="stack case-results" ref={results} tabIndex={overview ? -1 : undefined}>
-          {overview && (
+        <div class="stack case-results" ref={results} tabIndex={navigable ? -1 : undefined}>
+          {navigable && (
             <div class="spread">
               <h3>{active?.name ?? (filter === 'All' ? 'All cases' : filter)}</h3>
               <button class="link" onClick={viewSummary}>
-                <ArrowUp size={16} /> Back to summary
+                <ArrowUp size={16} /> {overview ? 'Back to summary' : 'Back to measures'}
               </button>
             </div>
           )}
           {active && (
             <div class="source" role="status">
-              {!overview && <strong>{active.name}</strong>}
+              {!navigable && <strong>{active.name}</strong>}
               <p>{active.description}</p>
               <p class="mono">
                 {active.unit === 'ms' ? (
@@ -376,7 +381,7 @@ export function Evidence({
             </div>
           )}
           <div class="case-list">
-            {overview && all.length > 5 && (
+            {navigable && all.length > 5 && (
               <div class="case-search">
                 <label>
                   <Search size={16} />

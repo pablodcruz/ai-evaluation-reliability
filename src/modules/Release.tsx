@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { useState } from 'preact/hooks'
 import { PrintReview } from '../ui/PrintReview'
-import { ChevronDown, Download, Printer } from 'lucide-preact'
+import { ArrowUp, ChevronDown, Download, Printer } from 'lucide-preact'
 import {
   release,
   reviewPlan,
@@ -19,8 +19,18 @@ import {
 } from '../core/release'
 import { useDraft, useSession } from '../platform/session'
 import { download, exportRun, makeRun } from '../platform/history'
-import { Select, Notice, Next, Reflection, Tech, Steps, focusContent } from '../ui/common'
-import { Comparison, Evidence, explainable } from '../ui/evidence'
+import {
+  Select,
+  Notice,
+  Next,
+  Reflection,
+  Tech,
+  Steps,
+  focusContent,
+  focusSection,
+} from '../ui/common'
+import { Comparison, explainable } from '../ui/evidence'
+import { Attempts } from '../ui/Attempts'
 import { display } from '../core/results'
 const draft = z.object({
   step: z.int().min(0).max(2),
@@ -35,6 +45,16 @@ const draft = z.object({
   rollback: z.string(),
   reviewed: z.array(z.enum(builds)).max(5),
 })
+const requirements = [
+  ['decision', 'Choose a decision'],
+  ['citations', 'Cite at least two measures'],
+  ['caseId', 'Choose an attempt to cite'],
+  ['reason', 'Write at least 24 characters of reasoning'],
+  ['monitor', 'Choose a monitoring signal'],
+  ['escalate', 'Name a human reviewer'],
+  ['rollback', 'Choose a rollback rule'],
+] as const
+
 const clean = {
   step: 0,
   decision: '',
@@ -81,6 +101,12 @@ export function Release() {
     })
   const metrics = explainable(r).filter((m) => m.name !== 'Checks passed')
   const finished = parsed.success && s.step === 2 ? reviewPlan(parsed.data) : null
+  // Use the same validation as the record action. Progress describes completeness only.
+  const missing = requirements.filter(([key]) =>
+    parsed.error?.issues.some((issue) => issue.path[0] === key),
+  )
+  const filled = requirements.length - missing.length
+  const nextField = missing[0]
   const step = finished ? 2 : s.step ? 1 : 0
   const go = (step: number) => {
     set({ step })
@@ -108,16 +134,20 @@ export function Release() {
       <Steps names={['Evidence', 'Decide', 'Review']} step={step} onGo={go} />
       {step === 0 ? (
         <>
-          <section class="panel stack">
+          <section class="panel stack release-trial">
             <div class="eyebrow">Release meeting · Simulated telemetry</div>
-            <h2>Would you put {s.build} on the desk?</h2>
+            <h2>Would you release {s.build}?</h2>
             <p>
-              {r.settings.description} A fictional trial repeats twelve support tasks three times.
-              Inspect the new failures, response times and spend. Control is the fixed reference
-              build.
+              {r.settings.description} The trial repeats 12 tasks three times each. Check
+              consistency, speed and cost against the release rules.
             </p>
             <Policy />
-            {s.build !== 'Control' && <Comparison before={control} after={r} />}
+            <Attempts
+              key={s.build}
+              report={r}
+              selected={s.caseId}
+              onInspect={(caseId) => set({ caseId })}
+            />
             {s.prior && s.prior !== 'Control' && (
               <details>
                 <summary>
@@ -127,33 +157,32 @@ export function Release() {
                 <Comparison before={release(s.prior)} after={r} />
               </details>
             )}
-            <p>
-              Choose a metric for its calculation. Open an attempt to inspect the result and its raw
-              log. Each suffix identifies a repeat.
-            </p>
-            <Evidence
-              key={s.build}
-              report={r}
-              prior={s.build === 'Control' ? undefined : control}
-              initial={r.totals.passed === r.totals.total ? 'All' : 'Failed'}
-              inspectOnly
-              onInspect={(id) => set({ caseId: id })}
-            />
             <Next onClick={() => go(1)}>Make a release decision</Next>
           </section>
         </>
       ) : step === 1 ? (
-        <section class="panel stack">
-          <div class="eyebrow">{s.build} · Decision record</div>
+        <section class="panel stack decision-form">
+          <div class="spread decision-progress">
+            <div class="eyebrow">{s.build} · Decision record</div>
+            <span class="small">
+              {filled} of {requirements.length} parts complete
+            </span>
+            <progress
+              aria-label="Decision record fields completed"
+              max={requirements.length}
+              value={filled}
+            />
+          </div>
           <h2>What would you recommend?</h2>
           <Select
+            id="plan-decision"
             label="Decision"
             value={s.decision}
             options={[['', 'Choose a decision'], ...decisions]}
             onValue={(decision) => set({ decision })}
           />
           <Policy />
-          <fieldset>
+          <fieldset id="plan-citations" tabIndex={-1}>
             <legend>Cite two to four measures · {s.citations.length} chosen</legend>
             <div class="citation-grid">
               {metrics.map((m) => (
@@ -181,6 +210,7 @@ export function Release() {
             </div>
           </fieldset>
           <Select
+            id="plan-caseId"
             label="Cite one attempt"
             options={[
               ['', 'Choose an attempt'],
@@ -217,6 +247,7 @@ export function Release() {
           <label class="field">
             Justify your decision with the evidence
             <textarea
+              id="plan-reason"
               rows={4}
               value={s.reason}
               maxLength={1200}
@@ -230,18 +261,21 @@ export function Release() {
           </label>
           <h3>Specify a safety plan</h3>
           <Select
+            id="plan-monitor"
             label="Monitoring"
             options={[['', 'Choose a signal'], ...monitors]}
             value={s.monitor}
             onValue={(monitor) => set({ monitor })}
           />
           <Select
+            id="plan-escalate"
             label="Human escalation"
             options={[['', 'Choose an owner'], ...escalations]}
             value={s.escalate}
             onValue={(escalate) => set({ escalate })}
           />
           <Select
+            id="plan-rollback"
             label="Rollback"
             options={[['', 'Choose a stop rule'], ...rollbacks]}
             value={s.rollback}
@@ -251,6 +285,27 @@ export function Release() {
             The check covers your evidence choices, release rule and safety plan. Discuss the
             quality of your written reasoning with a colleague.
           </p>
+          <div class="spread plan-next">
+            <strong role="status">
+              {parsed.success
+                ? 'Ready to record'
+                : missing.length
+                  ? missing.length + (missing.length === 1 ? ' part left' : ' parts left')
+                  : 'Check your measures and attempt'}
+            </strong>
+            {!parsed.success && (
+              <button
+                class="link"
+                onClick={() =>
+                  focusSection(() =>
+                    document.getElementById('plan-' + (nextField?.[0] ?? 'citations')),
+                  )
+                }
+              >
+                {nextField?.[1] ?? 'Review your evidence'} <ArrowUp size={16} />
+              </button>
+            )}
+          </div>
           <div class="actions">
             <Next disabled={!parsed.success} onClick={record}>
               Record decision

@@ -58,6 +58,10 @@ Append the route to the local app address or choose the same plan from **Worksho
 - **25 min** · Review Swift, then compare another build. Cite two measures and one attempt. Agree a stop rule and take the decision record to the group.
 - **10 min** · Exchange reports containing fictional material only. Challenge one conclusion with a specific counterexample.
 
+During the Swift review, use **By task**. Count how many tasks pass on all three attempts, then compare that fraction with the pass rate for individual attempts. Inspect the second attempt on the account question. Ask why the wording alone could give a reviewer false confidence. Switch to **By measure** to check the calculation, or **Compare with Control** to isolate changes.
+
+The decision form remembers the last attempt selected. Participants can change the citation before recording a decision. The seven-part progress count checks whether the record is filled in. It awards no marks for the decision or its reasoning.
+
 ## Assess a transfer decision
 
 Use one point for each observable behaviour. This is a suggested discussion rubric for a facilitator. The app does not assign this score.

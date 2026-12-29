@@ -190,11 +190,13 @@ export function Dialog({
   )
 }
 export function Select({
+  id,
   label,
   value,
   options,
   onValue,
 }: {
+  id?: string
   label: string
   value: string
   options: readonly (string | readonly [string, string])[]
@@ -203,7 +205,7 @@ export function Select({
   return (
     <label class="field">
       {label}
-      <select value={value} onChange={(e) => onValue(e.currentTarget.value)}>
+      <select id={id} value={value} onChange={(e) => onValue(e.currentTarget.value)}>
         {options.map((opt) => {
           const [id, name] = typeof opt === 'string' ? [opt, opt] : opt
           return (

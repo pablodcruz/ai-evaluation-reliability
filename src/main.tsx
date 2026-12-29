@@ -313,7 +313,7 @@ function App() {
                       </a>
                     ) : (
                       <a href="#/dashboard">
-                        Review evidence <ArrowRight />
+                        Open dashboard <ArrowRight />
                       </a>
                     )}
                   </div>

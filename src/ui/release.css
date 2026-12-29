@@ -1,0 +1,233 @@
+.release-trial {
+  container: trial / inline-size;
+}
+.release-trial .metrics,
+.release-trial .case-results {
+  scroll-margin-block-start: 0.8rem;
+}
+.simulated-reply {
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--hot);
+}
+.simulated-reply p {
+  margin-block: 0.2rem;
+}
+.release-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--faint);
+  padding: 1rem 0;
+  border-radius: 0.9rem;
+  row-gap: 0.9rem;
+}
+.release-facts > div {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 1.2rem;
+  border-inline-start: 1px solid #d1d3cb;
+}
+.release-facts > div:first-child {
+  border: 0;
+}
+.release-facts dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 570;
+  margin-bottom: 0.35rem;
+}
+.release-facts dd {
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin-top: auto;
+}
+.release-facts dd span {
+  color: var(--muted);
+  font-size: 1.08rem;
+  font-weight: 540;
+}
+.release-trial .repeats {
+  gap: 0.7rem;
+}
+.repeats .spread {
+  gap: 0.3rem;
+}
+.repeats .spread .link {
+  min-height: 38px;
+  font-size: 0.88rem;
+}
+.repeat-key,
+.repeat-key span {
+  display: flex;
+  align-items: center;
+}
+.repeat-key {
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 580;
+}
+.repeat-key span {
+  gap: 0.32rem;
+}
+.task-list {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.task-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.9fr);
+  gap: 1.25rem;
+  align-items: center;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line);
+  max-width: none;
+}
+.task-list p {
+  font-weight: 550;
+}
+.attempts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.attempts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 640 0.82rem var(--mono);
+  gap: 0.4rem;
+  min-height: 46px;
+  border: 1px solid;
+  border-radius: 0.6rem;
+}
+.attempts .passed {
+  color: var(--green);
+  background: #eef8f2;
+  border-color: #c2dfcd;
+}
+.attempts .critical {
+  color: var(--risk);
+  background: #fff0e9;
+  border-color: #e99581;
+}
+.attempts .failed {
+  color: #74420b;
+  background: #fff7e2;
+  border-color: #dfc589;
+}
+.attempts button:hover {
+  border-color: currentColor;
+}
+.attempts button[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+@media (forced-colors: active) {
+  .attempts button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+@container trial (width < 44rem) {
+  .release-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .release-facts > div {
+    padding-inline: 0.9rem;
+  }
+  .release-facts > div:nth-child(odd) {
+    border: 0;
+  }
+  .task-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+}
+@container trial (width < 23rem) {
+  .release-facts dt {
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+  .release-facts dd {
+    font-size: 1.32rem;
+  }
+  .attempts {
+    gap: 0.35rem;
+  }
+  .attempts button {
+    gap: 0.25rem;
+    font-size: 0.78rem;
+  }
+  .release-trial .switch {
+    align-self: stretch;
+  }
+  .release-trial .switch button {
+    flex: auto;
+  }
+}
+@container trial (width < 16rem) {
+  .attempts,
+  .release-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .release-facts > div {
+    border: 0;
+  }
+}
+.decision-form {
+  container: decision / inline-size;
+}
+.decision-form .decision-progress {
+  gap: 0.6rem;
+}
+.decision-form .decision-progress progress {
+  margin: 0;
+  max-width: 12rem;
+  width: 42%;
+}
+.decision-form .citation-grid .select-row {
+  gap: 0.65rem;
+  min-height: 50px;
+  padding: 0.55rem 0.45rem;
+  border-radius: 0.4rem;
+}
+.decision-form .citation-grid .select-row:has(input:checked) {
+  background: var(--peach);
+}
+.citation-grid .select-row span {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+.citation-grid .select-row .passage {
+  margin: 0;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+@container decision (width < 36rem) {
+  .decision-form .citation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .decision-form .decision-progress .eyebrow {
+    flex-basis: 100%;
+  }
+}
+.decision-form [id^='plan-'] {
+  scroll-margin-block-start: 2.5rem;
+}
+.decision-form .plan-next {
+  gap: 0.45rem 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+.plan-next .link {
+  justify-content: flex-start;
+  text-align: left;
+}

@@ -186,7 +186,7 @@
   color: var(--muted);
   pointer-events: none;
 }
-.board .case-search input[type='search'] {
+.case-search label input[type='search'] {
   padding-inline-start: 2.4rem;
 }
 .case-search input::placeholder {
