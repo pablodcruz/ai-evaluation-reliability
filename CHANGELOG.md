@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11b · Dashboard decisions and case inspection
+
+- Put the verdict, supporting reason and three common measures before comparisons. Link directly to an individual failure, the relevant subset or the complete run. Keep the data source and personal history distinct.
+- Select a measure to jump to its calculation and contributing cases. Search larger sets by ID or input. Compare changed settings alongside the trend and open fixed or newly failing cases directly.
+- Preserve the selected chart measure when choosing another run. Clear case filters when switching evidence. Cover narrow screens, focus return, single and multiple failures, case search and matched comparisons.
+
 ## EVAL-11a · Returning to an exercise and inspecting tickets
 
 - Keep the lab and workshop route when switching to the dashboard or sandbox. Keep workspace navigation visible when there is enough screen height, including after keyboard jumps to a new stage. Show the product name and progress on phones.

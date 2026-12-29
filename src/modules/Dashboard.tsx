@@ -1,14 +1,27 @@
 import { useState } from 'preact/hooks'
-import { ArrowRight, Upload, ChevronDown, ChartBar, History, CircleAlert } from 'lucide-preact'
+import {
+  ArrowRight,
+  Upload,
+  ChevronDown,
+  ChartBar,
+  History,
+  CircleAlert,
+  CircleCheck,
+  CirclePause,
+  Download,
+  ArrowUp,
+  ArrowUpDown,
+} from 'lucide-preact'
 import { useSession } from '../platform/session'
-import { readRun, makeRun, type Run } from '../platform/history'
-import { display, percent, type Report, type Metric } from '../core/results'
+import { exportRun, readRun, makeRun, type Run } from '../platform/history'
+import { compare, display, percent, type Report, type Metric } from '../core/results'
 import { compatible } from '../core/analysis'
 import { workedExamples } from '../core/examples'
 import { Changes } from '../ui/Changes'
 import { Comparison, Evidence, explainable } from '../ui/evidence'
 import { Notice, Select } from '../ui/common'
 import { modules } from './index'
+import './dashboard.css'
 
 const time = (stamp: string) =>
   new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
@@ -52,7 +65,7 @@ function Trend({ rows, current, open }: { rows: Row[]; current: Run; open: (r: R
       <p class="small">
         {metric.description} Bars start at zero and end at{' '}
         {metric.unit === '%' || metric.unit === 'ratio' ? '100%' : 'the highest value shown'}.
-        Select a run to see its cases.
+        Select a bar to change the run under review.
       </p>
       <div class="trend" role="group" aria-label="Comparable runs in order">
         {items.map(({ run, m, caption }) => (
@@ -147,11 +160,15 @@ export function Dashboard() {
     }
   }
   const view = current?.report
+  const target = view?.cases.filter((c) => (view.totals.critical ? c.critical : !c.pass)) ?? []
+  const delta = base && view ? compare(base.report, view) : null
+  const blocked = view?.verdict === 'Block'
+  const advancing = view?.verdict === 'Advance'
+  const Icon = blocked ? CircleAlert : advancing ? CircleCheck : CirclePause
   return (
     <div class="stack board">
-      <div class="spread">
+      <div class="spread board-title">
         <div>
-          <div class="eyebrow">Evaluation history</div>
           <h1>
             Dashboard<span>.</span>
           </h1>
@@ -181,8 +198,8 @@ export function Dashboard() {
         </Notice>
       ) : (
         <>
-          <div class="spread">
-            <div class="filters">
+          <div class="spread board-source">
+            <div class="filters" role="group" aria-label="Run source">
               <button aria-pressed={!example} onClick={() => switchTo(false)}>
                 My runs ({runs.length})
               </button>
@@ -190,119 +207,35 @@ export function Dashboard() {
                 Worked examples
               </button>
             </div>
-
-            {example ? (
-              <p class="small">
-                Examples stay separate from your history.{' '}
-                {!runs.length && (
-                  <a class="link" href="#/eval-1">
-                    Start with a pair of prompts <ArrowRight size={15} />
-                  </a>
-                )}
-              </p>
-            ) : (
-              <p class="small">The last 50 runs stay in this browser when storage is available.</p>
-            )}
+            <p class="small">
+              {example
+                ? samples.length + ' examples. Your own runs stay separate.'
+                : 'Up to 50 runs in this browser when storage is available.'}
+            </p>
           </div>
           {visible.length > 0 && (
-            <section class="panel stack">
-              <div class="dashboard-select">
-                {labs.length > 1 && (
-                  <Select
-                    label="Exercise"
-                    value={filter}
-                    options={[
-                      ['', 'All exercises'],
-                      ...labs.map((n) => [String(n), label(n)] as const),
-                    ]}
-                    onValue={(v) => {
-                      setFilter(v)
-                      open()
-                    }}
-                  />
-                )}
+            <div class="dashboard-select">
+              {labs.length > 1 && (
                 <Select
-                  label={example ? 'Worked example' : 'Saved run'}
-                  value={current?.id ?? ''}
-                  options={visible.map((r) => [r.id, name(r.report) + ' · ' + caption(r)] as const)}
-                  onValue={(chosen) => open(visible.find((r) => r.id === chosen))}
+                  label="Exercise"
+                  value={filter}
+                  options={[
+                    ['', 'All exercises'],
+                    ...labs.map((n) => [String(n), label(n)] as const),
+                  ]}
+                  onValue={(v) => {
+                    setFilter(v)
+                    open()
+                  }}
                 />
-              </div>
-              {current && view && (
-                <>
-                  <div class="spread">
-                    <b>{view.dataset}</b>
-                    <span class="small">
-                      {view.model || view.origin} · {view.method}
-                    </span>
-                  </div>
-                  {rows.length > 1 ? (
-                    <Trend rows={rows} current={current} open={open} />
-                  ) : (
-                    <p class="muted">
-                      This is the only run with this evidence and scoring method. Repeat the
-                      exercise with a change to compare results.
-                    </p>
-                  )}
-                  {previous.length > 0 && (
-                    <details open={!!base} class="compare-block">
-                      <summary>
-                        {base ? 'Change since ' + name(base.report) : 'Compare two runs'}
-                        <ChevronDown />
-                      </summary>
-                      <div class="stack">
-                        <Select
-                          label="Comparison baseline"
-                          options={[
-                            ['', 'No comparison'],
-                            ...previous.map(
-                              (t) => [t.run.id, name(t.run.report) + ' · ' + t.caption] as const,
-                            ),
-                          ]}
-                          value={base?.id ?? ''}
-                          onValue={setBase}
-                        />
-                        {base && (
-                          <>
-                            <Comparison before={base.report} after={view} />
-                            <Changes before={base.report} after={view} />
-                          </>
-                        )}
-                        <small>
-                          Same cases, reference, evaluator and output source. Changing the baseline
-                          here leaves the original verdict intact.
-                        </small>
-                      </div>
-                    </details>
-                  )}
-                </>
               )}
-              {example && (
-                <small>
-                  Judge and feedback exercises use your own decisions. Find them under My runs after
-                  you take part.
-                </small>
-              )}
-              {!example && (
-                <details>
-                  <summary>
-                    <History />
-                    Browse saved runs · {visible.length}
-                    <ChevronDown />
-                  </summary>
-                  <div class="runs" aria-label="Select a run">
-                    {visible.map((run) => (
-                      <button onClick={() => open(run)} aria-pressed={current === run} key={run.id}>
-                        <span class="mono">{label(run.report.lab)}</span>
-                        <strong>{name(run.report)}</strong>
-                        <span>{caption(run)}</span>
-                        <b>{percent(run.report.totals.passed, run.report.totals.total)} cases</b>
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </section>
+              <Select
+                label={example ? 'Worked example' : 'Saved run'}
+                value={current?.id ?? ''}
+                options={visible.map((r) => [r.id, name(r.report) + ' · ' + caption(r)] as const)}
+                onValue={(chosen) => open(visible.find((r) => r.id === chosen))}
+              />
+            </div>
           )}
         </>
       )}
@@ -316,31 +249,180 @@ export function Dashboard() {
           </a>
         </section>
       ) : (
-        <section class="panel stack">
-          <div class="spread">
-            <b>
-              {label(view.lab)} · {current.imported ? time(current.time) : caption(current)}
-            </b>
-            {!imported && (
-              <a class="link" href={view.lab === 9 ? '#/sandbox' : '#/eval-' + view.lab}>
-                Open exercise <ArrowRight size={16} />
-              </a>
-            )}
-          </div>
-          {view.settings.review !== undefined && (
-            <div class="source">
-              <strong>Review · {String(view.settings.review)}</strong>
-              {view.settings.decision && <p>Learner decision · {view.settings.decision}</p>}
-            </div>
+        <Evidence
+          report={view}
+          prior={base?.report}
+          run={current}
+          categories
+          overview={({ headlines, inspect, showCases, viewSummary }) => (
+            <>
+              <section class="panel stack run-summary" aria-label="Run summary">
+                <div class="spread summary-title">
+                  <div>
+                    <div class="eyebrow">{label(view.lab)}</div>
+                    <h2>{name(view)}</h2>
+                  </div>
+                  <button class="secondary" onClick={() => exportRun(current)}>
+                    <Download size={17} /> Export JSON
+                  </button>
+                </div>
+                <div class={'decision ' + (blocked ? 'blocked' : advancing ? 'advance' : 'review')}>
+                  <div role="status">
+                    <h3>
+                      <Icon size={21} /> {view.verdict}
+                    </h3>
+                    <p>{view.reason}</p>
+                  </div>
+                  <button
+                    class="primary"
+                    onClick={(e) => {
+                      if (target.length === 1) {
+                        e.currentTarget.focus({ preventScroll: true })
+                        inspect(target[0].id)
+                      } else
+                        showCases(
+                          view.totals.critical ? 'Critical' : target.length ? 'Failed' : 'All',
+                        )
+                    }}
+                  >
+                    {target.length === 1
+                      ? 'Inspect failure'
+                      : !target.length
+                        ? 'See all cases'
+                        : view.totals.critical
+                          ? 'Inspect critical cases'
+                          : 'Inspect failures'}
+                    <ArrowRight size={18} />
+                  </button>
+                </div>
+                {headlines}
+                <p class="small metric-hint">Choose a score to see its calculation and cases.</p>
+                <div class="spread run-basis">
+                  <p class="small">
+                    <strong>{view.origin}</strong> · {view.dataset} · {view.method}
+                    {view.model && ' · ' + view.model}
+                    {!example && !imported && ' · ' + caption(current)}
+                    {imported && ' · ' + time(current.time)}
+                  </p>
+                  {!imported && (
+                    <a class="link" href={view.lab === 9 ? '#/sandbox' : '#/eval-' + view.lab}>
+                      {example && !runs.length && view.lab === 1
+                        ? 'Start with a pair of prompts'
+                        : 'Open exercise'}{' '}
+                      <ArrowRight size={16} />
+                    </a>
+                  )}
+                </div>
+                {view.settings.review !== undefined && (
+                  <div class="source">
+                    <strong>Review · {String(view.settings.review)}</strong>
+                    {view.settings.decision && <p>Learner decision · {view.settings.decision}</p>}
+                  </div>
+                )}
+              </section>
+              {!imported && (
+                <section class="panel stack comparisons" aria-label="Compare runs">
+                  {rows.length > 1 ? (
+                    <div class="compare-grid">
+                      <div class="stack">
+                        <Trend rows={rows} current={current} open={open} />
+                        <button class="link self" onClick={viewSummary}>
+                          <ArrowUp size={16} /> View selected run
+                        </button>
+                      </div>
+                      <div class="stack compare-block">
+                        <h2 class="inline">
+                          <ArrowUpDown />
+                          {base ? 'Change since ' + name(base.report) : 'Compare two runs'}
+                        </h2>
+                        <Select
+                          label="Comparison baseline"
+                          options={[
+                            ['', 'No comparison'],
+                            ...previous.map(
+                              (t) => [t.run.id, name(t.run.report) + ' · ' + t.caption] as const,
+                            ),
+                          ]}
+                          value={base?.id ?? ''}
+                          onValue={setBase}
+                        />
+                        {base && delta && (
+                          <>
+                            <div class="case-changes">
+                              <button
+                                class="secondary"
+                                disabled={!delta.fixed.length}
+                                onClick={() => showCases('Fixed')}
+                              >
+                                {delta.fixed.length} fixed
+                                {delta.fixed.length > 0 && <ArrowRight size={16} />}
+                              </button>
+                              <button
+                                class="secondary"
+                                disabled={!delta.lost.length}
+                                onClick={() => showCases('New failures')}
+                              >
+                                {delta.lost.length} new{' '}
+                                {delta.lost.length === 1 ? 'failure' : 'failures'}
+                                {delta.lost.length > 0 && <ArrowRight size={16} />}
+                              </button>
+                            </div>
+                            <Changes before={base.report} after={view} />
+                            <details>
+                              <summary>
+                                Full comparison <ChevronDown />
+                              </summary>
+                              <Comparison before={base.report} after={view} />
+                            </details>
+                          </>
+                        )}
+                        <small>
+                          Same cases, reference, evaluator and output source. Changing the baseline
+                          here leaves the original verdict intact.
+                        </small>
+                      </div>
+                    </div>
+                  ) : (
+                    <p class="muted">
+                      This is the only run with this evidence and scoring method. Repeat the
+                      exercise with a change to compare results.
+                    </p>
+                  )}
+                  {example ? (
+                    <small>
+                      Judge and feedback exercises need your decisions. Find them under My runs
+                      after you take part.
+                    </small>
+                  ) : (
+                    <details>
+                      <summary>
+                        <History />
+                        Browse saved runs · {visible.length}
+                        <ChevronDown />
+                      </summary>
+                      <div class="runs" aria-label="Select a run">
+                        {visible.map((run) => (
+                          <button
+                            onClick={() => open(run)}
+                            aria-pressed={current === run}
+                            key={run.id}
+                          >
+                            <span class="mono">{label(run.report.lab)}</span>
+                            <strong>{name(run.report)}</strong>
+                            <span>{caption(run)}</span>
+                            <b>
+                              {percent(run.report.totals.passed, run.report.totals.total)} cases
+                            </b>
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </section>
+              )}
+            </>
           )}
-          <Evidence
-            key={current.id + (base?.id ?? '') + (imported ? 'external' : '')}
-            report={view}
-            prior={base?.report}
-            run={current}
-            categories
-          />
-        </section>
+        />
       )}
     </div>
   )

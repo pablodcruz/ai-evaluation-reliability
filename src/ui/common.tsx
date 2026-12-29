@@ -105,12 +105,15 @@ export function Steps({
     </ol>
   )
 }
-export function focusContent() {
+export function focusSection(target: () => HTMLElement | null) {
   requestAnimationFrame(() => {
-    const el = document.getElementById('activity') || document.getElementById('main')
+    const el = target()
     el?.focus({ preventScroll: true })
     el?.scrollIntoView({ block: 'start', behavior: 'instant' })
   })
+}
+export function focusContent() {
+  focusSection(() => document.getElementById('activity') || document.getElementById('main'))
 }
 export function Reflection({ lab, prompt, children }: Children & { lab: number; prompt: string }) {
   const { complete, completed } = useSession()

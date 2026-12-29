@@ -6,6 +6,10 @@
 
 ## Read a run
 
+Start with the verdict and its reason. **Inspect failure** opens a single critical case first, even if less serious cases also failed. When several critical cases fail, **Inspect critical cases** shows that subset. Without a critical failure, the shortcut leads to the failed cases or to all cases if none failed.
+
+Select a score to read the calculation and see which cases contribute. For runs with more than five cases, search by ID or words from the input. Search narrows the current selection and leaves the underlying score unchanged. **Back to summary** returns to the result. Changing the run or comparison baseline clears the case selection and search.
+
 1. Identify the dataset, split, candidate, evaluator, model if present, source and settings in **Run metadata and settings**. A timestamp identifies a local evaluation. Model capture dates belong to the recording.
 2. Select a measure for its calculation and underlying cases. **Critical failures** narrows the list to affected cases. A failure category selects failed or blocked checks of that type. One case may contribute to several categories.
 3. Open one case. Inspect the input, reference, raw output, expected and observed values, result and explanation. When comparing runs the earlier result provides context.

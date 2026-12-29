@@ -1952,58 +1952,6 @@ details .facts {
     border: 4px solid LinkText;
   }
 }
-.dashboard-select {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-.dashboard-select .field:first-child {
-  flex: 1 1 9rem;
-  min-width: 0;
-}
-.dashboard-select .field:last-child {
-  flex: 2 1 12rem;
-  min-width: 0;
-}
-.board .spread .link {
-  display: inline-flex;
-  vertical-align: middle;
-  min-height: 36px;
-  font-size: inherit;
-}
-.board > .panel:first-of-type,
-.trend-block {
-  gap: 0.8rem;
-}
-@media (max-width: 580px) {
-  .board {
-    gap: 0.8rem;
-  }
-  .dashboard-select {
-    display: grid;
-    gap: 0.6rem;
-    grid-template-columns: 1fr;
-  }
-  .board .spread .link {
-    min-height: 28px;
-  }
-  .board .spread {
-    gap: 0.3rem;
-  }
-  .board select {
-    min-width: 0;
-  }
-  .trend-block .field {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    width: 100%;
-    font-size: 0.85rem;
-  }
-  .trend-block .field select {
-    min-width: 0;
-  }
-}
 @media (max-width: 400px) {
   .topnav a svg[width] {
     display: none;

@@ -1,5 +1,6 @@
 import { failedChecks } from '../core/analysis'
-import { useState } from 'preact/hooks'
+import type { ComponentChildren } from 'preact'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   CheckCircle2,
   ChevronRight,
@@ -9,6 +10,8 @@ import {
   ChevronDown,
   ArrowDownRight,
   ArrowUpRight,
+  ArrowUp,
+  Search,
   Info,
 } from 'lucide-preact'
 import {
@@ -22,7 +25,7 @@ import {
   metric,
 } from '../core/results'
 import { exportRun, makeRun, type Run } from '../platform/history'
-import { Code, Dialog, Notice } from './common'
+import { Code, Dialog, Notice, focusSection } from './common'
 
 export function Status({ row }: { row: Result }) {
   return (
@@ -180,6 +183,13 @@ export function MetricValue({ m }: { m: Metric }) {
     </>
   )
 }
+type Overview = (tools: {
+  headlines: ComponentChildren
+  inspect: (id: string) => void
+  viewSummary: () => void
+  showCases: (filter: 'All' | 'Critical' | 'Failed' | 'Fixed' | 'New failures') => void
+}) => ComponentChildren
+
 export function Evidence({
   report,
   prior,
@@ -189,6 +199,7 @@ export function Evidence({
   categories = false,
   initial = 'All',
   onInspect,
+  overview,
 }: {
   report: Report
   prior?: Report
@@ -198,100 +209,159 @@ export function Evidence({
   categories?: boolean
   initial?: string
   onInspect?: (id: string) => void
+  overview?: Overview
 }) {
   const [filter, setFilter] = useState(initial)
   const [id, open] = useState(''),
     [selected, select] = useState<number | null>(null)
+  const summary = useRef<HTMLDivElement>(null)
+  const results = useRef<HTMLDivElement>(null)
+  const searchBox = useRef<HTMLInputElement>(null)
+  const [search, setSearch] = useState('')
+  const term = search.trim().toLowerCase()
+  // Keep the chart and baseline controls mounted when choosing another dashboard run.
+  useLayoutEffect(() => {
+    if (run) {
+      setFilter('All')
+      select(null)
+      open('')
+      setSearch('')
+    }
+  }, [run, prior])
   const delta = prior ? compare(prior, report) : null
   const metrics = explainable(report)
   const groups = categories ? failedChecks(report) : []
   const active = selected === null ? undefined : [...metrics, ...groups][selected]
   const all = report.cases
-  const filtered = all.filter((c) =>
-    active
-      ? active.ids.includes(c.id)
-      : filter === 'Failed'
-        ? !c.pass
-        : filter === 'Critical'
-          ? c.critical
-          : filter === 'Fixed'
-            ? delta?.fixed.includes(c.id)
-            : filter === 'New failures'
-              ? delta?.lost.includes(c.id)
-              : true,
-  )
+  const filtered = all.filter((c) => {
+    if (term && !c.id.toLowerCase().includes(term) && !c.input.toLowerCase().includes(term))
+      return false
+    if (active) return active.ids.includes(c.id)
+    if (filter === 'Failed') return !c.pass
+    if (filter === 'Critical') return c.critical
+    if (filter === 'Fixed') return delta?.fixed.includes(c.id)
+    if (filter === 'New failures') return delta?.lost.includes(c.id)
+    return true
+  })
   const item = all.find((c) => c.id === id)
+  function viewSummary() {
+    focusSection(() => summary.current)
+  }
+  function showCases(label: string) {
+    setSearch('')
+    select(null)
+    setFilter(label)
+    focusSection(() => results.current)
+  }
+  function chooseMetric(index: number) {
+    setSearch('')
+    select(selected === index ? null : index)
+    setFilter('All')
+    if (overview) focusSection(() => results.current)
+  }
+  function metricButton(m: Metric, i: number) {
+    return (
+      <button key={m.name} aria-pressed={selected === i} onClick={() => chooseMetric(i)}>
+        <span>
+          {m.name} <Info size={14} />
+        </span>
+        <MetricValue m={m} />
+      </button>
+    )
+  }
   return (
-    <div class="stack evidence">
-      {!compact && (
-        <>
-          <div class="spread">
-            <div>
-              <div class="eyebrow">{report.origin}</div>
-              <h2>
-                {report.candidate} <span class="muted">· {report.dataset}</span>
-              </h2>
+    <>
+      {overview && (
+        <div
+          class="stack run-overview"
+          role="group"
+          aria-label="Selected run"
+          ref={summary}
+          tabIndex={-1}
+        >
+          {overview({
+            headlines: <div class="metrics headlines">{metrics.slice(0, 3).map(metricButton)}</div>,
+            inspect: open,
+            showCases,
+            viewSummary,
+          })}
+        </div>
+      )}
+      <div class={overview ? 'panel stack evidence' : 'stack evidence'}>
+        {overview && <h2>Evidence by case</h2>}
+        {!compact && !overview && (
+          <>
+            <div class="spread">
+              <div>
+                <div class="eyebrow">{report.origin}</div>
+                <h2>
+                  {report.candidate} <span class="muted">· {report.dataset}</span>
+                </h2>
+              </div>
+              {!inspectOnly && (
+                <button class="secondary" onClick={() => exportRun(run ?? makeRun(report))}>
+                  <Download />
+                  Export JSON
+                </button>
+              )}
             </div>
             {!inspectOnly && (
-              <button class="secondary" onClick={() => exportRun(run ?? makeRun(report))}>
-                <Download />
-                Export JSON
-              </button>
-            )}
-          </div>
-          {!inspectOnly && (
-            <Notice
-              tone={
-                report.verdict === 'Block' ? 'bad' : report.verdict === 'Advance' ? 'good' : 'info'
-              }
-            >
-              <b>{report.verdict}. </b>
-              {report.reason}
-            </Notice>
-          )}
-          <div class="metrics">
-            {metrics.map((m, i) => (
-              <button
-                key={m.name}
-                aria-pressed={selected === i}
-                onClick={() => {
-                  select(selected === i ? null : i)
-                  setFilter('All')
-                }}
+              <Notice
+                tone={
+                  report.verdict === 'Block'
+                    ? 'bad'
+                    : report.verdict === 'Advance'
+                      ? 'good'
+                      : 'info'
+                }
               >
-                <span>
-                  {m.name} <Info size={14} />
-                </span>
-                <MetricValue m={m} />
-              </button>
-            ))}
-          </div>
-          {groups.length > 0 && (
-            <div class="stack failure-groups">
-              <h3>Failure categories</h3>
-              <p class="small">
-                Choose a check to inspect its failures. Counts include blocked checks and can
-                overlap.
-              </p>
-              <div class="filters">
-                {groups.map((m, i) => (
-                  <button
-                    key={m.name}
-                    aria-pressed={selected === metrics.length + i}
-                    onClick={() => {
-                      select(selected === metrics.length + i ? null : metrics.length + i)
-                      setFilter('All')
-                    }}
-                  >
-                    {m.name} · {m.n}/{m.d}
-                  </button>
-                ))}
+                <b>{report.verdict}. </b>
+                {report.reason}
+              </Notice>
+            )}
+          </>
+        )}
+        {!compact && (
+          <>
+            {(!overview || metrics.length > 3) && (
+              <div class="metrics">
+                {metrics.map((m, i) => (!overview || i >= 3) && metricButton(m, i))}
               </div>
+            )}
+            {groups.length > 0 && (
+              <div class="stack failure-groups">
+                <h3>Failure categories</h3>
+                <p class="small">
+                  Choose a check to inspect its failures. Counts include blocked checks and can
+                  overlap.
+                </p>
+                <div class="filters">
+                  {groups.map((m, i) => (
+                    <button
+                      key={m.name}
+                      aria-pressed={selected === metrics.length + i}
+                      onClick={() => chooseMetric(metrics.length + i)}
+                    >
+                      {m.name} · {m.n}/{m.d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        <div class="stack case-results" ref={results} tabIndex={overview ? -1 : undefined}>
+          {overview && (
+            <div class="spread">
+              <h3>{active?.name ?? (filter === 'All' ? 'All cases' : filter)}</h3>
+              <button class="link" onClick={viewSummary}>
+                <ArrowUp size={16} /> Back to summary
+              </button>
             </div>
           )}
           {active && (
             <div class="source" role="status">
-              <strong>{active.name}</strong>
+              {!overview && <strong>{active.name}</strong>}
               <p>{active.description}</p>
               <p class="mono">
                 {active.unit === 'ms' ? (
@@ -305,77 +375,107 @@ export function Evidence({
               </p>
             </div>
           )}
-        </>
-      )}
-      <div class="case-list">
-        <div class="filters" aria-label="Filter cases">
-          {['All', 'Failed', 'Critical', ...(delta ? ['Fixed', 'New failures'] : [])].map(
-            (label) => (
-              <button
-                aria-pressed={!active && filter === label}
-                onClick={() => {
-                  setFilter(label)
-                  select(null)
+          <div class="case-list">
+            {overview && all.length > 5 && (
+              <div class="case-search">
+                <label>
+                  <Search size={16} />
+                  <span class="visually-hidden">Find a case by ID or input</span>
+                  <input
+                    ref={searchBox}
+                    type="search"
+                    placeholder="Find a case by ID or input"
+                    value={search}
+                    onInput={(e) => setSearch(e.currentTarget.value)}
+                  />
+                </label>
+                {search && (
+                  <button
+                    class="link"
+                    onClick={() => {
+                      setSearch('')
+                      searchBox.current?.focus()
+                    }}
+                  >
+                    Clear search
+                  </button>
+                )}
+              </div>
+            )}
+            <div class="filters" aria-label="Filter cases">
+              {['All', 'Failed', 'Critical', ...(delta ? ['Fixed', 'New failures'] : [])].map(
+                (label) => (
+                  <button
+                    aria-pressed={!active && filter === label}
+                    onClick={() => {
+                      setFilter(label)
+                      select(null)
+                    }}
+                    key={label}
+                  >
+                    {label}
+                  </button>
+                ),
+              )}
+            </div>
+            <div class="list-caption">
+              <span aria-live="polite">
+                {filtered.length} of {all.length} cases
+              </span>
+              <span>{active ? 'Evidence for ' + active.name : 'Select a case to inspect'}</span>
+            </div>
+            {filtered.map((row) => (
+              <CaseButton
+                key={row.id}
+                row={row}
+                prior={prior?.cases.find((c) => c.id === row.id)}
+                onOpen={() => {
+                  open(row.id)
+                  onInspect?.(row.id)
                 }}
-                key={label}
-              >
-                {label}
-              </button>
-            ),
-          )}
+              />
+            ))}
+            {!filtered.length && (
+              <p class="empty">
+                {term
+                  ? 'No matches in this selection. Clear the search or try another filter.'
+                  : 'No matching cases. Choose All to see the full set.'}
+              </p>
+            )}
+          </div>
         </div>
-        <div class="list-caption">
-          <span aria-live="polite">
-            {filtered.length} of {all.length} cases
-          </span>
-          <span>{active ? 'Evidence for ' + active.name : 'Select a case to inspect'}</span>
-        </div>
-        {filtered.map((row) => (
-          <CaseButton
-            key={row.id}
-            row={row}
-            prior={prior?.cases.find((c) => c.id === row.id)}
-            onOpen={() => {
-              open(row.id)
-              onInspect?.(row.id)
-            }}
-          />
-        ))}
-        {!filtered.length && (
-          <p class="empty">No matching cases. Choose All to see the full set.</p>
+        {!compact && (
+          <details>
+            <summary>
+              Run metadata and settings <ChevronDown />
+            </summary>
+            <Code
+              value={{
+                runId: run?.id,
+                evaluatedAt: run?.time,
+                evidenceFingerprint: run
+                  ? (run.fingerprint ?? 'Not recorded')
+                  : import.meta.env.LAB_FINGERPRINT,
+                dataset: report.dataset,
+                outputSource: report.origin,
+                model: report.model,
+                method: report.method,
+                version: report.version,
+                settings: report.settings,
+              }}
+            />
+          </details>
+        )}
+        {item && (
+          <Dialog
+            title={item.id + ' · ' + (report.lab === 1 ? 'Prompt ' : '') + report.candidate}
+            close={() => open('')}
+          >
+            <CaseDetail item={item} prior={prior?.cases.find((c) => c.id === item.id)} />
+          </Dialog>
         )}
       </div>
-      {!compact && (
-        <details>
-          <summary>
-            Run metadata and settings <ChevronDown />
-          </summary>
-          <Code
-            value={{
-              runId: run?.id,
-              evaluatedAt: run?.time,
-              evidenceFingerprint: run
-                ? (run.fingerprint ?? 'Not recorded')
-                : import.meta.env.LAB_FINGERPRINT,
-              dataset: report.dataset,
-              outputSource: report.origin,
-              model: report.model,
-              method: report.method,
-              version: report.version,
-              settings: report.settings,
-            }}
-          />
-        </details>
-      )}
-      {item && (
-        <Dialog
-          title={item.id + ' · ' + (report.lab === 1 ? 'Prompt ' : '') + report.candidate}
-          close={() => open('')}
-        >
-          <CaseDetail item={item} prior={prior?.cases.find((c) => c.id === item.id)} />
-        </Dialog>
-      )}
-    </div>
+    </>
   )
 }
 export function Comparison({

@@ -29,7 +29,7 @@ No account, API key, inference service or paid call is needed. The initial depen
 
 1. Make a prediction on S04. Compare the same 15 tickets under two prompts.
 2. Open S11, find the failing escalation check and try a repair. Change the baseline before deciding whether the repair deserves a fresh test.
-3. Open **Dashboard → Worked examples**. Select the **Escalation** failure category to see the exact failure or change the measure to compare complete tickets and individual checks.
+3. Open **Dashboard → Worked examples**. Choose **Prompt B** and **Inspect failure**. Compare its critical case with Prompt C, then select a score to check its denominator. In **Comparable runs**, change the measure to compare complete tickets and individual checks.
 4. In **Sandbox**, vary the weights or thresholds. Load your own synthetic JSON or JSONL. Editing a draft prompt never creates a model response.
 
 ![Dashboard comparing three prompts. B and C both pass 14 out of 15 tickets, but B has one critical failure.](docs/images/dashboard.png)
