@@ -23,7 +23,7 @@ import { Provider, useDraft, useSession } from './platform/session'
 import { Sandbox } from './modules/Sandbox'
 import { FlaskConical } from 'lucide-preact'
 import { Dashboard } from './modules/Dashboard'
-import { Dialog, Notice, repo } from './ui/common'
+import { Dialog, Notice, focusDebrief, repo } from './ui/common'
 import { Glossary } from './ui/Glossary'
 import { Sculpture } from './ui/Sculpture'
 import './style.css'
@@ -308,9 +308,9 @@ function App() {
                         <ArrowRight />
                       </a>
                     ) : workshop ? (
-                      <a href={'#/workshops?workshop=' + workshop.id}>
+                      <button class="link" onClick={focusDebrief}>
                         Session debrief <ArrowRight />
-                      </a>
+                      </button>
                     ) : (
                       <a href="#/dashboard">
                         Open dashboard <ArrowRight />
@@ -318,10 +318,18 @@ function App() {
                     )}
                   </div>
                   {workshop && !next && (
-                    <section class="panel stack">
+                    <section
+                      class="panel stack"
+                      tabIndex={-1}
+                      id="debrief"
+                      aria-labelledby="debrief-heading"
+                    >
                       <div class="eyebrow">Debrief · {workshop.debrief} min</div>
-                      <h2>{workshop.question}</h2>
+                      <h2 id="debrief-heading">{workshop.question}</h2>
                       <p>Name the case, its consequence and the next test you would run.</p>
+                      <a class="link self" href={'#/workshops?workshop=' + workshop.id}>
+                        Return to session plan <ArrowRight />
+                      </a>
                     </section>
                   )}
                 </>

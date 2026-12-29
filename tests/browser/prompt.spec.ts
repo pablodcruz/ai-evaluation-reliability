@@ -29,6 +29,7 @@ test('predict, inspect by keyboard, repair, transfer and reflect', async ({ page
   await button(p, 'On-call team').click()
   await button(p, 'Flag for review').click()
   await button(p, 'Mark complete').click()
+  await expect(p.getByRole('link', { name: 'Continue to Grounding' })).toBeFocused()
   await p.reload()
   await expect(p.getByRole('progressbar').first()).toHaveJSProperty('value', 1)
   await p.getByRole('link', { name: 'Dashboard', exact: true }).click()

@@ -10,6 +10,10 @@ Build once using the [local instructions](../README.md#run-locally). Test the of
 
 Give each group three roles. A service owner identifies the harm and the decision. A reviewer challenges the denominator, labels and evidence. An engineer suggests the smallest change and a test that could disprove it. Rotate roles after the first attempt. A non-coding group can use the dashboard and the editable case form throughout. Developers can inspect the linked evaluator and tests after making the same initial judgement.
 
+**Print worksheet** opens the current session as a group handout. Print one copy per group or save it as a PDF. The handout includes the timing, questions and writing space. It omits personal progress and results. **Download plan** still provides a plain text agenda with exercise routes. If an embedded viewer restricts printing, open the standalone HTML file in a browser.
+
+After **Mark complete**, use **Continue** to follow the selected workshop. On the last activity, **Session debrief** takes the group directly to the discussion question. The guide can resume at the first unfinished exercise. Prior completions belong to this browser, including work outside the session.
+
 ## The teaching sequence
 
 Durations are planning estimates for self-study. Allow extra time for group discussion. The [catalogue](../content/catalogue.json) holds the activities, objectives, routes and workshop timings.

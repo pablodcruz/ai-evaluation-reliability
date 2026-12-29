@@ -12,6 +12,7 @@ import {
   CodeXml,
 } from 'lucide-preact'
 import { useSession } from '../platform/session'
+import { labLink, labs, routeInfo } from '../content'
 
 export type Children = { children: ComponentChildren }
 export const repo = 'https://github.com/pablodcruz/ai-evaluation-reliability/blob/development/'
@@ -115,9 +116,18 @@ export function focusSection(target: () => HTMLElement | null) {
 export function focusContent() {
   focusSection(() => document.getElementById('activity') || document.getElementById('main'))
 }
+export const focusDebrief = () => focusSection(() => document.getElementById('debrief'))
+
 export function Reflection({ lab, prompt, children }: Children & { lab: number; prompt: string }) {
   const { complete, completed } = useSession()
+  const { next, workshop } = routeInfo(location.hash)
+  const actions = useRef<HTMLDivElement>(null)
   const done = completed.includes(lab)
+  function finish() {
+    complete(lab)
+    // The completion button is replaced. Keep the next keyboard action in this section.
+    requestAnimationFrame(() => actions.current?.querySelector<HTMLElement>('.primary')?.focus())
+  }
   return (
     <section class="reflection panel stack">
       <div class="eyebrow">Reflection</div>
@@ -128,20 +138,28 @@ export function Reflection({ lab, prompt, children }: Children & { lab: number; 
         </summary>
         <div class="prose">{children}</div>
       </details>
-      <div class="actions">
-        {done ? (
-          <span class="ok inline" role="status">
-            <CircleCheck />
-            Reflection complete
-          </span>
+      {done && (
+        <span class="ok inline" role="status">
+          <CircleCheck />
+          Reflection complete
+        </span>
+      )}
+      <div class="actions" ref={actions}>
+        {!done ? (
+          <Next onClick={finish}>Mark complete</Next>
         ) : (
-          <Next onClick={() => complete(lab)}>Mark complete</Next>
-        )}
-        {done && (
-          <a class="primary" href={'#/dashboard'}>
-            Review runs
-            <ArrowRight />
-          </a>
+          <>
+            {next ? (
+              <a class="primary" href={labLink(next, workshop)}>
+                Continue to {labs[next - 1].name} <ArrowRight />
+              </a>
+            ) : workshop ? (
+              <Next onClick={focusDebrief}>Go to debrief</Next>
+            ) : null}
+            <a class={next || workshop ? 'secondary' : 'primary'} href="#/dashboard">
+              Review runs <ArrowRight />
+            </a>
+          </>
         )}
       </div>
     </section>

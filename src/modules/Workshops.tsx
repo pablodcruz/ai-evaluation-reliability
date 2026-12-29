@@ -1,22 +1,33 @@
-import { NotebookText, ArrowRight, Download, ChevronDown } from 'lucide-preact'
+import {
+  NotebookText,
+  ArrowRight,
+  Download,
+  ChevronDown,
+  Printer,
+  Clock3,
+  Check,
+} from 'lucide-preact'
 import { workshops, labs, agenda, labLink, type Workshop } from '../content'
 import { download } from '../platform/history'
 import { useSession } from '../platform/session'
 import { repo } from '../ui/common'
+import { Worksheet } from '../ui/Worksheet'
+import './workshops.css'
+
 export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
   const { completed } = useSession()
+  const done = plan.steps.filter((step) => completed.includes(step.lab)).length
+  const unfinished = plan.steps.find((step) => !completed.includes(step.lab))
   return (
-    <div class="stack">
+    <div class="stack guide">
       <div>
-        <div class="eyebrow">Training Partner · Facilitator resources</div>
         <h1>
           Workshop guide<span>.</span>
         </h1>
+        <p class="muted">
+          Choose a session for your group. Each includes three exercises and a debrief.
+        </p>
       </div>
-      <p>
-        Select a timed session. Each route links three exercises and uses the same local progress as
-        the full learning path.
-      </p>
       <nav class="plan-tabs" aria-label="Session choices">
         {workshops.map((w) => (
           <a
@@ -24,26 +35,56 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
             href={'#/workshops?workshop=' + w.id}
             aria-current={plan === w ? 'page' : undefined}
           >
-            {w.name}
+            <span>{w.name}</span>
+            <span>
+              <Clock3 size={15} />
+              {w.time} min
+            </span>
           </a>
         ))}
       </nav>
-      <section class="panel stack">
+      <section class="panel stack" aria-labelledby="plan-title">
         <div class="spread">
           <div class="eyebrow inline">
-            <NotebookText size={17} />
-            {plan.audience}
+            <NotebookText size={17} /> {plan.audience}
           </div>
-          <b>{plan.time} min</b>
+          <span class="small">No coding required</span>
         </div>
-        <h2>{plan.name}</h2>
-        <p>{plan.purpose}</p>
-        <div class="source">
-          <b>Groups of three</b>
-          <p>
-            The service owner names the risk, the reviewer checks the evidence and the engineer
-            proposes a test. Rotate roles after each exercise. No coding is required.
-          </p>
+        <div class="plan-intro">
+          <h2 id="plan-title">{plan.name}</h2>
+          <p>{plan.purpose}</p>
+        </div>
+        <div class="plan-actions">
+          <a class="primary" href={labLink(plan.steps[0].lab, plan)}>
+            Start session <ArrowRight />
+          </a>
+          <button
+            class="secondary"
+            onClick={() =>
+              download('workshop-' + plan.id + '.txt', agenda(plan), 'text/plain;charset=utf-8')
+            }
+          >
+            <Download size={17} /> Download plan
+          </button>
+          <button class="secondary" onClick={() => window.print()}>
+            <Printer size={17} /> Print worksheet
+          </button>
+        </div>
+        {done > 0 && (
+          <div class="spread previous-work">
+            <span class="small">
+              {done} of {plan.steps.length} exercises previously completed on this learning path.
+            </span>
+            {unfinished && unfinished !== plan.steps[0] && (
+              <a class="link" href={labLink(unfinished.lab, plan)}>
+                Continue to {labs[unfinished.lab - 1].name} <ArrowRight size={16} />
+              </a>
+            )}
+          </div>
+        )}
+        <div class="spread agenda-title">
+          <h3>Session plan</h3>
+          <strong>{plan.time} minutes</strong>
         </div>
         <ol class="agenda">
           {plan.steps.map((s, i) => (
@@ -54,7 +95,12 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
                   {i + 1}. {labs[s.lab - 1].name}
                   <ArrowRight size={16} />
                 </a>
-                {completed.includes(s.lab) && <small class="ok"> · Previously completed</small>}
+                {completed.includes(s.lab) && (
+                  <small class="ok inline">
+                    <Check size={16} />
+                    Previously completed
+                  </small>
+                )}
                 <p>{s.task}</p>
               </div>
             </li>
@@ -67,6 +113,13 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
             </div>
           </li>
         </ol>
+        <div class="source">
+          <b>Groups of three</b>
+          <p>
+            The service owner names the risk, the reviewer checks the evidence and the engineer
+            proposes a test. Rotate roles after each exercise.
+          </p>
+        </div>
         <details>
           <summary>
             How to assess the discussion <ChevronDown />
@@ -77,25 +130,11 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
             decision. Never award credit for ignoring a critical failure.
           </p>
         </details>
-        <div class="actions">
-          <a class="primary" href={labLink(plan.steps[0].lab, plan)}>
-            Start session <ArrowRight />
-          </a>
-          <button
-            class="secondary"
-            onClick={() =>
-              download('workshop-' + plan.id + '.txt', agenda(plan), 'text/plain;charset=utf-8')
-            }
-          >
-            <Download />
-            Download plan
-          </button>
-        </div>
       </section>
       <p class="small">
-        Times include discussion and are suggested allocations. Share a session link by copying the
-        address of its first exercise. Learners on a shared computer can reset their progress in
-        Settings after exporting their work.
+        Times include discussion and are suggestions. Download the plain text agenda or print the
+        group worksheet. Exercises share local progress with the full learning path. On shared
+        devices, export your work before resetting progress in Settings.
       </p>
       <a
         href={repo + 'docs/learning-design.md'}
@@ -105,6 +144,7 @@ export function Workshops({ plan = workshops[0] }: { plan?: Workshop }) {
       >
         Read the teaching notes <ArrowRight size={16} />
       </a>
+      <Worksheet plan={plan} />
     </div>
   )
 }

@@ -2,6 +2,12 @@
 
 All entries refer to the development branch. Use `git log --oneline` for the exact revision for each milestone. Hosting and merging are separate owner decisions.
 
+## EVAL-11e · Follow the selected workshop
+
+- Show durations and session actions before the agenda. Add a printable group worksheet for each plan with discussion prompts and space for evidence. Keep personal progress and results off the worksheet.
+- Offer the next activity and return keyboard focus after marking a reflection complete. Follow the workshop sequence when present and keep its debrief on the final activity. A partly completed plan offers a link to the first unfinished activity.
+- Test a full workshop reflection, the separate self-study route, the mobile guide, the local debrief and print visibility.
+
 ## EVAL-11d · Make repeat reliability visible
 
 - Group the 36 simulated attempts by task. Show failures beside the other attempts on that task. Inspect the reply, time, cost, checks and raw log, or switch to measures for a complete case list.

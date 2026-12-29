@@ -144,3 +144,33 @@
     line-height: 1.6;
   }
 }
+
+@media print {
+  .worksheet h2.sheet-title {
+    margin: 6mm 0 2mm;
+    font-size: 24pt;
+  }
+  .worksheet .sheet-agenda {
+    display: block;
+    margin-block: 2.5mm 5mm;
+  }
+  .sheet-agenda > div {
+    display: grid;
+    grid-template-columns: 24mm 1fr;
+    border-top: 0.6pt solid #c7c7bf;
+    padding-block: 2.5mm;
+    break-inside: avoid;
+  }
+  .sheet-agenda dt {
+    color: var(--rust);
+    font-variant-numeric: tabular-nums;
+  }
+  .sheet-response {
+    padding-top: 3mm;
+    break-inside: avoid;
+  }
+  .sheet-response div {
+    height: 9.5mm;
+    border-bottom: 0.6pt solid #a1a399;
+  }
+}
